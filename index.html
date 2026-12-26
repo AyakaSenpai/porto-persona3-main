@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syaeful Ardhi | Portfolio</title>
+  <meta name="description" content="Interactive Persona 3 Reload inspired developer portfolio of Syaeful Ardhi — Full-Stack Web, Flutter Mobile, Machine Learning NLP & Cisco Network Engineer.">
+  <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon">
+  <meta name="theme-color" content="#001233">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="fonts/Rodin Pro EB.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap"></noscript>
+  <link rel="stylesheet" href="css/style.css?v=44">
+</head>
+<body>
+  <!-- Mobile / Small Screen Notification -->
+  <div class="mobile-warning">
+    <p>Sorry, this website is not supported for your device.</p>
+    <p>Try viewing this site on a computer!</p>
+  </div>
+
+  <!-- Persona 3 Reload - Clean Sea Blue Loading Screen -->
+  <div id="loading-screen" class="p3r-loading-screen" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div class="loading-hud-bottom">
+      <div class="loading-text-row">
+        <h2 class="loading-title">NOW LOADING<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></h2>
+      </div>
+      <div class="loading-bar-wrap">
+        <div class="loading-track">
+          <div id="loading-bar" class="loading-fill"></div>
+        </div>
+        <div id="loading-percent" class="loading-percent">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Canvas -->
+  <main class="p3r-main">
+    <!-- Atmospheric Side Vignette -->
+    <div class="p3r-global-vignette" aria-hidden="true"></div>
+
+    <!-- Background Videos in Menu Utama: bg-intro then bg-loop -->
+    <video
+      id="background-video-intro"
+      class="background-video bg-video-intro"
+      src="assets/bg-intro.mp4"
+      muted
+      playsinline
+      preload="metadata"
+    ></video>
+    <video
+      id="background-video-loop"
+      class="background-video bg-video-loop"
+      src="assets/bg-loop.mp4"
+      loop
+      muted
+      playsinline
+      preload="none"
+    ></video>
+
+    <!-- Side Watermark Number (01, 02, etc.) -->
+    <div id="side-number" class="side-number">
+      <span>01</span>
+    </div>
+
+    <!-- Top-Right Profile Name Header + Dedicated Certificates Trigger -->
+    <div id="menu-profile-header" class="menu-profile-header">
+      <div class="profile-name-text" aria-hidden="true">SYAEFUL ARDHI</div>
+      <div class="profile-accent-line" aria-hidden="true"></div>
+      <button id="open-cert-hud-btn" class="p3r-cert-hud-btn" aria-label="Open Certificates Screen">
+        <span class="p3r-cert-hud-key">C</span>
+        <span class="p3r-cert-hud-label">CERTIFICATES · 04</span>
+      </button>
+    </div>
+
+    <!-- Menu Column: Options Stack -->
+    <div id="menu-column" class="menu-column">
+      <div id="options-list" class="options-list">
+        <!-- Options injected by main.js -->
+      </div>
+    </div>
+
+    <!-- Bottom Right HUD & Controls -->
+    <div class="hud-controls">
+      <div class="buttons-row">
+        <div class="control-item">
+          <div class="control-key">C</div>
+          <span class="control-text">Certificates</span>
+        </div>
+        <div class="control-item">
+          <div class="control-key">ENTER</div>
+          <span class="control-text">Confirm</span>
+        </div>
+        <div class="control-item">
+          <div class="control-key">ESC</div>
+          <span class="control-text">Close</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Preloaded Audio Elements -->
+  <audio id="sfx-menu-utama-el" src="sfx/menu-utama.mp3" preload="none"></audio>
+  <audio id="sfx-navigation-el" src="sfx/navigation.wav" preload="none"></audio>
+  <audio id="sfx-close-menu-el" src="sfx/close-menu.mp3" preload="none"></audio>
+
+  <div id="wavy-transition-portal" class="wavy-transition-portal" aria-hidden="true" style="display: none;"></div>
+
+  <!-- ==========================================================================
+       Persona 3 Reload - PROJECT Screen (3 Featured Projects + Animated Arcana Dossier)
+       ========================================================================== -->
+  <section id="project-page" class="p3r-slink-screen" role="region" aria-label="Projects Social Link Screen" aria-hidden="true">
+    <div class="slink-video-container" aria-hidden="true">
+      <video id="slink-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+        <source src="assets/skills-bg.mp4" type="video/mp4">
+      </video>
+      <div class="slink-video-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="slink-viewport p3r-project-viewport">
+      <!-- Left Column: PROJECT Header + 3 Slanted Project Cards -->
+      <div class="slink-left-column p3r-project-left-col">
+        <div class="slink-profile-header" aria-hidden="true">
+          <div class="slink-profile-name">SYAEFUL ARDHI</div>
+        </div>
+
+        <div class="p3r-geometric-header" id="slink-project-div">
+          <div class="p3r-shard-back-band" aria-hidden="true"></div>
+          <div class="p3r-shard-cyan-peak" aria-hidden="true"></div>
+          <div class="p3r-shard-right-cyan" aria-hidden="true"></div>
+          <div class="p3r-header-slash-main" aria-hidden="true"></div>
+          <div class="p3r-shard-float p3r-shard-float-1" aria-hidden="true"></div>
+          <div class="p3r-shard-float p3r-shard-float-2" aria-hidden="true"></div>
+          <h1 class="p3r-banner-title" id="slink-project-text">PROJECT</h1>
+        </div>
+
+        <div id="slink-cards-container" class="slink-cards-container" role="tablist" aria-label="Featured Projects">
+          <!-- Populated by main.js: I RS Bethesda, II DANI Perhutani, III HSR Sentiment Analysis -->
+        </div>
+
+        <div class="p3r-project-hint" aria-hidden="true">
+          <span class="p3r-hint-dot"></span>
+          <span>HOVER / ARROW TO SWITCH ARCANA · ENTER FOR CASE STUDY</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Animated P3R Arcana Dossier -->
+      <div class="slink-showcase-column">
+        <div id="slink-showcase-panel" class="p3r-dossier-panel" role="tabpanel" aria-live="polite">
+          <!-- Rendered dynamically by main.js -->
+        </div>
+      </div>
+
+      <!-- Bottom Right HUD Controls -->
+      <div class="slink-bottom-hud">
+        <div class="buttons-row">
+          <button id="slink-confirm-btn" class="control-item slink-hud-btn" aria-label="Inspect Selected Project">
+            <div class="control-key">ENTER</div>
+            <span class="control-text">Inspect</span>
+          </button>
+          <button id="slink-back-btn" class="control-item slink-hud-btn" aria-label="Back to Main Menu">
+            <div class="control-key">ESC</div>
+            <span class="control-text">Back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Persona 3 Reload - SKILLS STATS PAGE
+       ========================================================================== -->
+  <section id="skill-page" class="p3r-slink-screen p3r-skill-screen" role="region" aria-label="Skills Stats Screen" aria-hidden="true">
+    <div class="slink-video-container" aria-hidden="true">
+      <video id="skill-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+        <source src="assets/makoto-wallpaper.mp4" type="video/mp4">
+      </video>
+      <div class="slink-video-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="slink-viewport p3r-skill-viewport">
+      <div class="slink-left-column p3r-skill-left-column">
+        <div class="slink-profile-header" aria-hidden="true">
+          <div class="slink-profile-name">SYAEFUL ARDHI</div>
+        </div>
+
+        <div class="p3r-geometric-header" id="skill-header-div">
+          <div class="p3r-shard-back-band" aria-hidden="true"></div>
+          <div class="p3r-header-slash-main" aria-hidden="true"></div>
+          <h1 class="p3r-banner-title" id="skill-header-text">SKILLS</h1>
+        </div>
+
+        <div class="p3r-skill-tabs" id="skill-tabs-nav" role="tablist" aria-label="Skill Categories">
+          <!-- Populated by main.js -->
+        </div>
+
+        <div id="p3r-skills-container" class="p3r-skills-container" role="region" aria-label="Skill Stats List">
+          <!-- Populated by main.js -->
+        </div>
+      </div>
+
+      <div class="slink-bottom-hud">
+        <div class="buttons-row">
+          <button id="skill-tab-prev-btn" class="control-item slink-hud-btn" aria-label="Previous Category">
+            <div class="control-key">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </div>
+            <span class="control-text">Prev</span>
+          </button>
+          <button id="skill-tab-next-btn" class="control-item slink-hud-btn" aria-label="Next Category">
+            <div class="control-key">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </div>
+            <span class="control-text">Next</span>
+          </button>
+          <button id="skill-back-btn" class="control-item slink-hud-btn" aria-label="Close Skills Screen">
+            <div class="control-key">ESC</div>
+            <span class="control-text">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Persona 3 Reload - DEDICATED CERTIFICATES PAGE (CCNA Cisco & Credentials)
+       ========================================================================== -->
+  <section id="cert-page" class="p3r-slink-screen p3r-cert-screen" role="region" aria-label="Certificates Screen" aria-hidden="true">
+    <div class="slink-video-container" aria-hidden="true">
+      <video id="cert-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+        <source src="assets/skills-bg.mp4" type="video/mp4">
+      </video>
+      <div class="slink-video-overlay p3r-cert-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="slink-viewport p3r-cert-viewport">
+      <div class="slink-left-column p3r-cert-left-column">
+        <div class="slink-profile-header" aria-hidden="true">
+          <div class="slink-profile-name">SYAEFUL ARDHI</div>
+        </div>
+
+        <div class="p3r-geometric-header" id="cert-header-div">
+          <div class="p3r-shard-back-band" aria-hidden="true"></div>
+          <div class="p3r-header-slash-main" aria-hidden="true"></div>
+          <h1 class="p3r-banner-title p3r-cert-banner-title" id="cert-header-text">CERTIFICATES</h1>
+        </div>
+
+        <div id="p3r-cert-grid" class="p3r-cert-grid" role="list" aria-label="Certificates List">
+          <!-- Populated by main.js -->
+        </div>
+      </div>
+
+      <div class="slink-bottom-hud">
+        <div class="buttons-row">
+          <button id="cert-back-btn" class="control-item slink-hud-btn" aria-label="Close Certificates Screen">
+            <div class="control-key">ESC</div>
+            <span class="control-text">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Persona 3 Reload - ABOUT ME PAGE
+       ========================================================================== -->
+  <section id="about-page" class="p3r-slink-screen p3r-about-screen" role="region" aria-label="About Screen" aria-hidden="true">
+    <div class="slink-video-container" aria-hidden="true">
+      <video id="about-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+        <source src="assets/about-bg.mp4" type="video/mp4">
+      </video>
+      <div class="slink-video-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="slink-viewport p3r-about-viewport">
+      <div class="slink-left-column p3r-about-left-column">
+        <div class="slink-profile-header" aria-hidden="true">
+          <div class="slink-profile-name">SYAEFUL ARDHI</div>
+        </div>
+
+        <div class="p3r-geometric-header" id="about-header-div">
+          <div class="p3r-shard-back-band" aria-hidden="true"></div>
+          <div class="p3r-header-slash-main" aria-hidden="true"></div>
+          <h1 class="p3r-banner-title" id="about-header-text">ABOUT</h1>
+        </div>
+
+        <div class="p3r-about-card" role="region" aria-label="About Profile Card">
+          <div class="p3r-about-card-inner">
+            <div class="p3r-about-top-row">
+              <!-- User Profile Photo -->
+              <div class="p3r-photo-box" aria-label="Profile Photo">
+                <img src="assets/profile.jpeg" alt="SYAEFUL ARDHI" class="p3r-photo-img" />
+              </div>
+
+              <div class="p3r-about-identity">
+                <h2 class="p3r-about-name">SYAEFUL ARDHI</h2>
+                <div class="p3r-about-title">Full-Stack · Machine Learning · Network Engineer</div>
+              </div>
+            </div>
+
+            <div class="p3r-about-bio">
+              <p class="p3r-about-p">
+                Hi! I am <strong>SYAEFUL ARDHI</strong>, an Informatics Engineering student at <strong>Universitas Pamulang</strong> with hands-on experience spanning <strong>Front-End &amp; Back-End Development</strong>, <strong>Machine Learning</strong>, and <strong>Cisco Network Engineering (CCNA)</strong>.
+              </p>
+              <p class="p3r-about-p">
+                I build end-to-end digital solutions—from a 6-role hospital web system and an offline-first <strong>Flutter</strong> attendance app for <strong>Perum Perhutani</strong>, to <strong>NLP sentiment analysis</strong> models (IndoBERT, SVM, BiLSTM) and enterprise network topologies with VLAN, routing, and security configurations.
+              </p>
+            </div>
+
+            <div class="p3r-about-quote">
+              <div class="p3r-quote-mark" aria-hidden="true">“</div>
+              <div class="p3r-quote-content">
+                <blockquote class="p3r-quote-text">Great engineering bridges clean interfaces, intelligent data, and reliable infrastructure.</blockquote>
+                <cite class="p3r-quote-author">SYAEFUL ARDHI</cite>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slink-bottom-hud">
+        <div class="buttons-row">
+          <button id="about-back-btn" class="control-item slink-hud-btn" aria-label="Close About Screen">
+            <div class="control-key">ESC</div>
+            <span class="control-text">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       Persona 3 Reload - CONTACT PAGE
+       ========================================================================== -->
+  <section id="contact-page" class="p3r-slink-screen p3r-contact-screen" role="region" aria-label="Contact Mail Screen" aria-hidden="true">
+    <div class="slink-video-container" aria-hidden="true">
+      <video id="contact-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+        <source src="assets/contact-bg.mp4" type="video/mp4">
+      </video>
+      <div class="slink-video-overlay p3r-contact-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="slink-viewport p3r-contact-viewport">
+      <div class="p3r-mail-phone-wrap">
+        <svg class="p3r-mail-chassis-svg" viewBox="0 0 880 860" preserveAspectRatio="none" aria-hidden="true">
+          <polygon class="p3r-mail-black-body" points="10,28 875,56 875,836 10,858" fill="#070a12" />
+          <polygon class="p3r-mail-white-frame" points="22,50 832,96 828,806 18,838" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
+        </svg>
+
+        <div class="p3r-mail-phone-card">
+          <div class="p3r-mail-header-row">
+            <div class="p3r-mail-watermark" aria-hidden="true">MAIL</div>
+          </div>
+
+          <div class="p3r-mail-list-container" role="list" aria-label="Contact Channels">
+            <!-- Item 1: Gmail -->
+            <a href="mailto:Syaefulardhi04@gmail.com" class="p3r-mail-row active" data-idx="0" role="listitem" aria-label="Email via Gmail">
+              <div class="p3r-mail-icon-block p3r-mail-gmail" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+              </div>
+              <div class="p3r-mail-content-block">
+                <div class="p3r-mail-sender-row">
+                  <svg class="p3r-mail-env-icon" width="18" height="14" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
+                    <path d="M22 0H2C0.9 0 0 0.9 0 2v14c0 1.1 0.9 2 2 2h20c1.1 0 2-.9 2-2V2c0-1.1-.9-2-2-2zm0 4.2l-10 6.3L2 4.2V2.5l10 6.3 10-6.3v1.7z"/>
+                  </svg>
+                  <span class="p3r-mail-sender-name">Gmail</span>
+                </div>
+                <div class="p3r-mail-row-line" aria-hidden="true"></div>
+                <div class="p3r-mail-msg-text">Syaefulardhi04@gmail.com</div>
+              </div>
+            </a>
+
+            <!-- Item 2: GitHub -->
+            <a href="https://github.com/AyakaSenpai" target="_blank" rel="noopener noreferrer" class="p3r-mail-row" data-idx="1" role="listitem" aria-label="GitHub Profile">
+              <div class="p3r-mail-icon-block p3r-mail-github" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                  <path d="M12 0.3C5.37 0.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.57 22.1 24 17.6 24 12.3 24 5.67 18.63.3 12 .3z"/>
+                </svg>
+              </div>
+              <div class="p3r-mail-content-block">
+                <div class="p3r-mail-sender-row">
+                  <span class="p3r-mail-sender-name">GitHub</span>
+                </div>
+                <div class="p3r-mail-row-line" aria-hidden="true"></div>
+                <div class="p3r-mail-msg-text">github.com/AyakaSenpai</div>
+              </div>
+            </a>
+
+            <!-- Empty Slot 3 -->
+            <div class="p3r-mail-row p3r-mail-row-empty" aria-hidden="true">
+              <div class="p3r-mail-icon-block p3r-mail-empty-icon" aria-hidden="true"></div>
+              <div class="p3r-mail-content-block">
+                <div class="p3r-mail-sender-row"><span class="p3r-mail-sender-name"></span></div>
+                <div class="p3r-mail-row-line" aria-hidden="true"></div>
+                <div class="p3r-mail-msg-text p3r-mail-empty-text">No Message</div>
+              </div>
+            </div>
+
+            <!-- Empty Slot 4 -->
+            <div class="p3r-mail-row p3r-mail-row-empty" aria-hidden="true">
+              <div class="p3r-mail-icon-block p3r-mail-empty-icon" aria-hidden="true"></div>
+              <div class="p3r-mail-content-block">
+                <div class="p3r-mail-sender-row"><span class="p3r-mail-sender-name"></span></div>
+                <div class="p3r-mail-row-line" aria-hidden="true"></div>
+                <div class="p3r-mail-msg-text p3r-mail-empty-text">No Message</div>
+              </div>
+            </div>
+
+            <!-- Empty Slot 5 -->
+            <div class="p3r-mail-row p3r-mail-row-empty" aria-hidden="true">
+              <div class="p3r-mail-icon-block p3r-mail-empty-icon" aria-hidden="true"></div>
+              <div class="p3r-mail-content-block">
+                <div class="p3r-mail-sender-row"><span class="p3r-mail-sender-name"></span></div>
+                <div class="p3r-mail-row-line" aria-hidden="true"></div>
+                <div class="p3r-mail-msg-text p3r-mail-empty-text">No Message</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p3r-contact-bottom-hud">
+        <div class="buttons-row">
+          <button id="contact-back-btn" class="control-item slink-hud-btn" aria-label="Close Contact Screen">
+            <div class="control-key">ESC</div>
+            <span class="control-text">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Case Study & Certificate Zoom Modal -->
+  <div id="portfolio-modal" class="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modal-tag" class="modal-tag">CASE STUDY</span>
+          <h2 id="modal-title" class="modal-title">PROJECT</h2>
+        </div>
+        <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="2" y1="2" x2="12" y2="12"></line>
+            <line x1="12" y1="2" x2="2" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modal-media-wrap" class="modal-media-wrap" style="display: none;"></div>
+        <p id="modal-summary" class="modal-summary-text"></p>
+        <div id="modal-tech-strip" class="modal-tech-strip"></div>
+        <div id="modal-cards-container" class="modal-content-grid">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="modal-github-btn" href="https://github.com/AyakaSenpai" target="_blank" rel="noopener noreferrer" class="modal-action-btn">
+          <span id="modal-action-label">GITHUB PROFILE</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+        <button id="modal-footer-close" class="control-item slink-hud-btn" aria-label="Close Modal">
+          <div class="control-key">ESC</div>
+          <span class="control-text">Close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js?v=44" defer></script>
+</body>
+</html>
