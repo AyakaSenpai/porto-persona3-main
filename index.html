@@ -12,7 +12,7 @@
   <link rel="preload" href="fonts/Rodin Pro EB.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=49">
 </head>
 <body>
 <!-- Persona 3 Reload - Clean Sea Blue Loading Screen -->
@@ -79,6 +79,10 @@
     <!-- Bottom Right HUD & Controls -->
     <div class="hud-controls">
       <div class="buttons-row">
+        <div class="control-item">
+          <div class="control-key">M</div>
+          <span class="control-text">Music</span>
+        </div>
         <div class="control-item">
           <div class="control-key">C</div>
           <span class="control-text">Certificates</span>
@@ -229,12 +233,9 @@
        ========================================================================== -->
   <section id="cert-page" class="p3r-slink-screen p3r-cert-screen" role="region" aria-label="Certificates and Internship Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <!-- Kotone Shiomi Intro (1.8s) -> Seamless Looping Video -->
-      <video id="cert-bg-video-intro" class="slink-bg-video kotone-bg-video kotone-video-intro" muted playsinline webkit-playsinline preload="metadata">
+      <!-- Kotone Shiomi Seamless Looping Background Video -->
+      <video id="cert-bg-video" class="slink-bg-video kotone-bg-video kotone-video-loop" loop muted playsinline webkit-playsinline preload="metadata">
         <source src="assets/intro-sertifikat%20dan%20dokumen%20magang.mp4" type="video/mp4">
-      </video>
-      <video id="cert-bg-video" class="slink-bg-video kotone-bg-video kotone-video-loop" loop muted playsinline webkit-playsinline preload="none">
-        <source src="assets/sertifikat%20dan%20dokumentasi%20magang.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay p3r-cert-overlay" aria-hidden="true"></div>
     </div>
@@ -493,6 +494,75 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=46" defer></script>
+  <!-- ==========================================================================
+       Persona 3 Reload - DYNAMIC SPINNING DISC ("PIRING KASET") BGM PLAYER HUD
+       ========================================================================== -->
+  <aside id="p3r-bgm-hud" class="p3r-bgm-hud" role="region" aria-label="Persona 3 Reload Music Player">
+    <button id="p3r-bgm-toggle" class="p3r-bgm-toggle" type="button" aria-label="Play or Mute Background Music" title="Play / Mute Music (M)">
+      <!-- Spinning Vinyl / Disc ("Piring Kaset") -->
+      <div class="p3r-disc-housing" aria-hidden="true">
+        <div class="p3r-disc-glow"></div>
+        <div id="p3r-disc-platter" class="p3r-disc-platter">
+          <svg class="p3r-disc-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="p3rVinylBase" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#172033"/>
+                <stop offset="68%" stop-color="#0a0f1c"/>
+                <stop offset="100%" stop-color="#04070e"/>
+              </radialGradient>
+              <linearGradient id="p3rVinylSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+                <stop offset="45%" stop-color="#16cffb" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer Vinyl Disc -->
+            <circle cx="50" cy="50" r="47" fill="url(#p3rVinylBase)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+            <!-- Vinyl Grooves -->
+            <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="0.9"/>
+            <circle cx="50" cy="50" r="35.5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
+            <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="0.9"/>
+            <!-- Specular Light Wedges (makes spinning super crisp & visible!) -->
+            <path d="M50 50 L18 14 A46 46 0 0 1 42 5 Z" fill="url(#p3rVinylSheen)"/>
+            <path d="M50 50 L82 86 A46 46 0 0 1 58 95 Z" fill="url(#p3rVinylSheen)"/>
+            <!-- Center Label (Dynamically tinted Cyan for P3R / Pink for Kotone) -->
+            <circle class="p3r-disc-label-ring" cx="50" cy="50" r="21" fill="#16cffb"/>
+            <circle class="p3r-disc-label-inner" cx="50" cy="50" r="15.5" fill="#031a47"/>
+            <!-- Crescent Accent on Label so rotation is unmistakably clear -->
+            <path class="p3r-disc-label-crescent" d="M50 36.5 A13.5 13.5 0 0 1 63.5 50 L57 50 A7 7 0 0 0 50 43 Z" fill="#ffffff"/>
+            <path class="p3r-disc-label-crescent" d="M50 63.5 A13.5 13.5 0 0 1 36.5 50 L43 50 A7 7 0 0 0 50 57 Z" fill="#16cffb" opacity="0.85"/>
+            <!-- Center Spindle Hole -->
+            <circle cx="50" cy="50" r="5" fill="#e6f7ff"/>
+            <circle cx="50" cy="50" r="2.2" fill="#040b18"/>
+          </svg>
+        </div>
+        <!-- Turntable Tonearm Needle -->
+        <div class="p3r-disc-arm" aria-hidden="true"></div>
+      </div>
+
+      <!-- Slanted Persona 3 Reload Track Info Plate -->
+      <div class="p3r-bgm-plate">
+        <div class="p3r-bgm-top-row">
+          <div class="p3r-bgm-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="p3r-bgm-feature" class="p3r-bgm-feature">MENU UTAMA</span>
+          <span id="p3r-bgm-status" class="p3r-bgm-status">TAP TO PLAY</span>
+        </div>
+        <div class="p3r-bgm-title-viewport">
+          <div id="p3r-bgm-title" class="p3r-bgm-title">Full Moon Full Life</div>
+        </div>
+        <div id="p3r-bgm-artist" class="p3r-bgm-artist">Azumi Takahashi &amp; Lotus Juice</div>
+      </div>
+    </button>
+
+    <!-- Hover Volume Slider + Key Hint (Desktop) -->
+    <div class="p3r-bgm-vol-drawer" aria-label="Music Volume Control">
+      <span class="p3r-bgm-key-chip" aria-hidden="true">M</span>
+      <input id="p3r-bgm-volume" class="p3r-bgm-vol-slider" type="range" min="0" max="100" value="38" aria-label="Music Volume">
+    </div>
+  </aside>
+
+  <script src="js/main.js?v=49" defer></script>
 </body>
 </html>

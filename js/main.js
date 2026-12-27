@@ -462,9 +462,6 @@ let isSkillPageOpen = false;
 let currentSkillTab = "frontend";
 let isCertPageOpen = false;
 let currentCertTab = "certificates";
-let kotoneIntroTimer = null;
-let hasSwitchedKotoneLoop = false;
-const KOTONE_INTRO_DURATION_MS = 1800; // Ubah ke 1000-2000 (ms) sesuai durasi intro yang diinginkan
 let isAboutPageOpen = false;
 let isContactPageOpen = false;
 let selectedContactIndex = 0;
@@ -512,7 +509,6 @@ const skillTabNextBtn = document.getElementById("skill-tab-next-btn");
 
 // DOM Elements: Certificates & Magang Screen (Kotone Shiomi)
 const certPage = document.getElementById("cert-page");
-const certBgVideoIntro = document.getElementById("cert-bg-video-intro");
 const certBgVideo = document.getElementById("cert-bg-video");
 const certHeaderDiv = document.getElementById("cert-header-div");
 const certHeaderText = document.getElementById("cert-header-text");
@@ -713,7 +709,7 @@ async function playMenuUtamaSFX() {
 }
 
 // Early Audio Unlocker on First User Gesture
-async function unlockAudioEngine() {
+async function unlockAudioEngine(evt) {
   const ctx = getAudioContext();
   if (ctx) {
     if (ctx.state !== "running") {
@@ -740,7 +736,7 @@ async function unlockAudioEngine() {
   if (isStarted) {
     const activeVid = isProjectPageOpen ? slinkBgVideo
       : isSkillPageOpen ? skillBgVideo
-      : isCertPageOpen ? (hasSwitchedKotoneLoop ? certBgVideo : certBgVideoIntro)
+      : isCertPageOpen ? certBgVideo
       : isAboutPageOpen ? aboutBgVideo
       : isContactPageOpen ? contactBgVideo
       : (hasSwitchedToLoop ? bgVideoLoop : bgVideoIntro);
@@ -748,12 +744,332 @@ async function unlockAudioEngine() {
       activeVid.muted = true;
       activeVid.play().catch(() => {});
     }
+
+    // Resume BGM automatically on first user gesture if browser blocked initial autoplay
+    const clickedBgmWidget = evt && evt.target && evt.target.closest && evt.target.closest("#p3r-bgm-hud");
+    if (!clickedBgmWidget && !bgmUserMuted && (bgmAwaitingGesture || !bgmIsPlaying)) {
+      switchBgmForRoute(getActivePortfolioRoute());
+    }
   }
 }
 
 ["pointerdown", "mousedown", "touchstart", "touchend", "click", "keydown", "focus"].forEach((evt) => {
   window.addEventListener(evt, unlockAudioEngine, { capture: true, passive: true });
 });
+
+// --------------------------------------------------------------------------
+
+// --------------------------------------------------------------------------
+// 3B. Persona 3 Reload Dynamic BGM Engine (Per-Feature OST + Spinning Disc)
+// --------------------------------------------------------------------------
+const BGM_TRACKS = {
+  main: {
+    src: "music/main.mp3",
+    title: "Full Moon Full Life",
+    artist: "Azumi Takahashi & Lotus Juice",
+    feature: "MENU UTAMA",
+    theme: "makoto"
+  },
+  project: {
+    src: "music/project.mp3",
+    title: "When The Moon's Reaching Out Stars -Reload-",
+    artist: "Azumi Takahashi · P3R OST",
+    feature: "PROJECT · ARCANA",
+    theme: "makoto"
+  },
+  skills: {
+    src: "music/skills.mp3",
+    title: "Iwatodai Dorm -Reload-",
+    artist: "Lotus Juice · P3R OST",
+    feature: "SKILLS · STATS",
+    theme: "makoto"
+  },
+  certs: {
+    src: "music/certs.mp3",
+    title: "A Way of Life",
+    artist: "Mayumi Fujita · Kotone Shiomi",
+    feature: "CERTS & MAGANG",
+    theme: "kotone"
+  },
+  about: {
+    src: "music/about.mp3",
+    title: "Color Your Night",
+    artist: "Chewie Melodies & Pealeaf",
+    feature: "ABOUT · PROFILE",
+    theme: "makoto"
+  },
+  contact: {
+    src: "music/about.mp3",
+    title: "Color Your Night",
+    artist: "Chewie Melodies & Pealeaf",
+    feature: "CONTACT · MAIL",
+    theme: "makoto"
+  }
+};
+
+const bgmHudEl = document.getElementById("p3r-bgm-hud");
+const bgmToggleBtn = document.getElementById("p3r-bgm-toggle");
+const bgmFeatureEl = document.getElementById("p3r-bgm-feature");
+const bgmStatusEl = document.getElementById("p3r-bgm-status");
+const bgmTitleEl = document.getElementById("p3r-bgm-title");
+const bgmArtistEl = document.getElementById("p3r-bgm-artist");
+const bgmVolumeSlider = document.getElementById("p3r-bgm-volume");
+
+const bgmDeckA = new Audio();
+const bgmDeckB = new Audio();
+[bgmDeckA, bgmDeckB].forEach((deck) => {
+  deck.loop = true;
+  deck.preload = "none";
+  deck.volume = 0;
+});
+
+let bgmActiveDeck = bgmDeckA;
+let bgmStandbyDeck = bgmDeckB;
+let bgmCurrentRoute = "main";
+let bgmCurrentSrc = "";
+let bgmTargetVolume = 0.38;
+let bgmUserMuted = false;
+let bgmIsPlaying = false;
+let bgmAwaitingGesture = false;
+let bgmFadeRaf = null;
+
+function cancelBgmFade() {
+  if (bgmFadeRaf !== null) {
+    cancelAnimationFrame(bgmFadeRaf);
+    bgmFadeRaf = null;
+  }
+}
+
+function refreshBgmTitleMarquee() {
+  if (!bgmTitleEl || !bgmTitleEl.parentElement) return;
+  bgmTitleEl.classList.remove("is-scrolling");
+  bgmTitleEl.style.removeProperty("--marquee-dist");
+  const viewportW = bgmTitleEl.parentElement.clientWidth;
+  const textW = bgmTitleEl.scrollWidth;
+  if (viewportW > 0 && textW > viewportW + 4) {
+    const shift = -(textW - viewportW + 18);
+    bgmTitleEl.style.setProperty("--marquee-dist", `${shift}px`);
+    bgmTitleEl.classList.add("is-scrolling");
+  }
+}
+
+function updateBgmHudUI(animateSwap = false) {
+  const meta = BGM_TRACKS[bgmCurrentRoute] || BGM_TRACKS.main;
+  if (!bgmHudEl) return;
+
+  bgmHudEl.classList.toggle("kotone-theme", meta.theme === "kotone");
+  bgmHudEl.classList.toggle("is-playing", bgmIsPlaying && !bgmUserMuted);
+  bgmHudEl.classList.toggle("is-muted", bgmUserMuted);
+  bgmHudEl.classList.toggle("is-awaiting", bgmAwaitingGesture && !bgmUserMuted && !bgmIsPlaying);
+
+  if (bgmFeatureEl) bgmFeatureEl.textContent = meta.feature;
+  if (bgmArtistEl) bgmArtistEl.textContent = meta.artist;
+
+  if (bgmTitleEl) {
+    const titleChanged = bgmTitleEl.textContent !== meta.title;
+    bgmTitleEl.textContent = meta.title;
+    if (animateSwap || titleChanged) {
+      bgmTitleEl.classList.remove("track-swap-anim", "is-scrolling");
+      void bgmTitleEl.offsetWidth;
+      bgmTitleEl.classList.add("track-swap-anim");
+      setTimeout(refreshBgmTitleMarquee, 420);
+    }
+  }
+
+  if (bgmStatusEl) {
+    if (bgmUserMuted) {
+      bgmStatusEl.textContent = "MUTED";
+    } else if (bgmIsPlaying) {
+      bgmStatusEl.textContent = "NOW PLAYING";
+    } else {
+      bgmStatusEl.textContent = "TAP TO PLAY";
+    }
+  }
+}
+
+function crossfadeBgmDecks(fromDeck, toDeck, durationMs = 460) {
+  cancelBgmFade();
+  const startTime = performance.now();
+  const fromStartVol = fromDeck ? fromDeck.volume : 0;
+  const toTarget = bgmUserMuted ? 0 : bgmTargetVolume;
+
+  function step(now) {
+    const t = Math.min(1, (now - startTime) / durationMs);
+    const eased = t * (2 - t); // ease-out quad
+
+    if (fromDeck && fromDeck !== toDeck) {
+      fromDeck.volume = Math.max(0, fromStartVol * (1 - eased));
+    }
+    if (toDeck) {
+      toDeck.volume = Math.min(1, Math.max(0, toTarget * eased));
+    }
+
+    if (t < 1) {
+      bgmFadeRaf = requestAnimationFrame(step);
+    } else {
+      bgmFadeRaf = null;
+      if (fromDeck && fromDeck !== toDeck) {
+        fromDeck.pause();
+        fromDeck.volume = 0;
+      }
+      if (toDeck) {
+        toDeck.volume = bgmUserMuted ? 0 : bgmTargetVolume;
+      }
+    }
+  }
+
+  bgmFadeRaf = requestAnimationFrame(step);
+}
+
+function switchBgmForRoute(routeKey, { forcePlay = false } = {}) {
+  const track = BGM_TRACKS[routeKey] || BGM_TRACKS.main;
+  const routeChanged = routeKey !== bgmCurrentRoute;
+  const srcChanged = track.src !== bgmCurrentSrc;
+  bgmCurrentRoute = routeKey;
+
+  if (bgmHudEl && isStarted) {
+    bgmHudEl.classList.add("visible");
+  }
+
+  // Respect user manual mute (still update UI title, feature badge & Kotone theme)
+  if (bgmUserMuted && !forcePlay) {
+    bgmCurrentSrc = track.src;
+    updateBgmHudUI(routeChanged);
+    return;
+  }
+
+  // Same MP3 file (e.g., ABOUT <-> CONTACT share Color Your Night) -> keep playing seamlessly!
+  if (!srcChanged && bgmActiveDeck && bgmActiveDeck.src && !bgmActiveDeck.paused) {
+    bgmIsPlaying = true;
+    bgmAwaitingGesture = false;
+    updateBgmHudUI(routeChanged);
+    return;
+  }
+
+  // Load & crossfade to the new feature's track
+  const nextDeck = srcChanged ? bgmStandbyDeck : bgmActiveDeck;
+  const prevDeck = srcChanged ? bgmActiveDeck : null;
+
+  if (srcChanged || !nextDeck.getAttribute("data-src") || nextDeck.getAttribute("data-src") !== track.src) {
+    nextDeck.setAttribute("data-src", track.src);
+    nextDeck.src = track.src;
+    nextDeck.currentTime = 0;
+  }
+
+  nextDeck.volume = 0;
+  const playPromise = nextDeck.play();
+  if (playPromise !== undefined) {
+    playPromise
+      .then(() => {
+        bgmCurrentSrc = track.src;
+        if (srcChanged) {
+          bgmStandbyDeck = bgmActiveDeck;
+          bgmActiveDeck = nextDeck;
+        }
+        bgmIsPlaying = true;
+        bgmAwaitingGesture = false;
+        crossfadeBgmDecks(prevDeck, bgmActiveDeck, 460);
+        updateBgmHudUI(true);
+      })
+      .catch(() => {
+        // Browser blocked autoplay before user click/tap -> arm gesture unlock
+        bgmAwaitingGesture = true;
+        bgmIsPlaying = false;
+        updateBgmHudUI(routeChanged);
+      });
+  } else {
+    bgmCurrentSrc = track.src;
+    bgmIsPlaying = true;
+    bgmAwaitingGesture = false;
+    nextDeck.volume = bgmTargetVolume;
+    updateBgmHudUI(true);
+  }
+}
+
+function toggleBgmMute() {
+  if (!isStarted) return;
+
+  if (bgmUserMuted || !bgmIsPlaying) {
+    bgmUserMuted = false;
+    bgmAwaitingGesture = false;
+    if (bgmTargetVolume <= 0.02) {
+      bgmTargetVolume = 0.38;
+      if (bgmVolumeSlider) bgmVolumeSlider.value = "38";
+    }
+    const track = BGM_TRACKS[bgmCurrentRoute] || BGM_TRACKS.main;
+    if (bgmActiveDeck && bgmActiveDeck.getAttribute("data-src") === track.src && bgmCurrentSrc === track.src) {
+      bgmActiveDeck.volume = 0;
+      bgmActiveDeck.play()
+        .then(() => {
+          bgmIsPlaying = true;
+          crossfadeBgmDecks(null, bgmActiveDeck, 300);
+          updateBgmHudUI(false);
+        })
+        .catch(() => {
+          switchBgmForRoute(bgmCurrentRoute, { forcePlay: true });
+        });
+    } else {
+      switchBgmForRoute(bgmCurrentRoute, { forcePlay: true });
+    }
+  } else {
+    bgmUserMuted = true;
+    bgmIsPlaying = false;
+    cancelBgmFade();
+    if (bgmActiveDeck) {
+      bgmActiveDeck.pause();
+      bgmActiveDeck.volume = 0;
+    }
+    if (bgmStandbyDeck) {
+      bgmStandbyDeck.pause();
+      bgmStandbyDeck.volume = 0;
+    }
+    updateBgmHudUI(false);
+  }
+}
+
+function getActivePortfolioRoute() {
+  if (isProjectPageOpen) return "project";
+  if (isSkillPageOpen) return "skills";
+  if (isCertPageOpen) return "certs";
+  if (isAboutPageOpen) return "about";
+  if (isContactPageOpen) return "contact";
+  return "main";
+}
+
+if (bgmToggleBtn) {
+  bgmToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleBgmMute();
+  });
+}
+
+if (bgmVolumeSlider) {
+  bgmVolumeSlider.addEventListener("input", (e) => {
+    e.stopPropagation();
+    const val = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
+    bgmTargetVolume = val / 100;
+    if (val === 0) {
+      bgmUserMuted = true;
+      bgmIsPlaying = false;
+      if (bgmActiveDeck) {
+        bgmActiveDeck.pause();
+        bgmActiveDeck.volume = 0;
+      }
+      updateBgmHudUI(false);
+    } else {
+      if (bgmUserMuted || !bgmIsPlaying) {
+        bgmUserMuted = false;
+        switchBgmForRoute(bgmCurrentRoute, { forcePlay: true });
+      } else if (bgmActiveDeck) {
+        bgmActiveDeck.volume = bgmTargetVolume;
+      }
+    }
+  });
+}
+
+window.addEventListener("resize", () => {
+  refreshBgmTitleMarquee();
+}, { passive: true });
 
 // --------------------------------------------------------------------------
 // 4. Main Menu SVG Dynamic Mask Inversion Engine
@@ -1010,29 +1326,23 @@ function executeWavyReveal({
   isWavyTransitionRunning = true;
   if (onStart) onStart();
 
+  // Cancel any pending main menu intro timers
+  if (mainIntroFadeTimer) {
+    clearTimeout(mainIntroFadeTimer);
+    mainIntroFadeTimer = null;
+  }
+  if (mainIntroPlayTimer) {
+    clearTimeout(mainIntroPlayTimer);
+    mainIntroPlayTimer = null;
+  }
+
   const targetRadius = calculateTargetRadius(origin);
   const polyPts = window.innerWidth < 768 ? 36 : 72;
   pageEl.scrollTop = 0;
 
   pageEl.classList.remove("active");
   pageEl.classList.add("circle-transitioning");
-
-  // Replay water-splash intro video (bg-intro.mp4 -> bg-loop.mp4) when returning to Main Menu
-  replayMainIntroVideo();
   pageEl.setAttribute("aria-hidden", "false");
-
-  // Pause main menu videos while subpage is displayed & pre-cue water splash intro at 0s
-  if (mainIntroFadeTimer) {
-    clearTimeout(mainIntroFadeTimer);
-    mainIntroFadeTimer = null;
-  }
-  if (bgVideoIntro) {
-    bgVideoIntro.pause();
-    try { bgVideoIntro.currentTime = 0; } catch (_) {}
-  }
-  if (bgVideoLoop && !bgVideoLoop.paused) {
-    bgVideoLoop.pause();
-  }
 
   if (videoEl) {
     videoEl.currentTime = 0;
@@ -1067,6 +1377,11 @@ function executeWavyReveal({
     pageEl.style.clipPath = "";
     if (bodyClass) document.body.classList.add(bodyClass);
     try { anim.cancel(); } catch (_) {}
+
+    // Subpage now fully covers the screen: pause loop & pre-cue water-splash intro at 0s
+    prepareMainIntroVideo();
+    resetMainMenuEntrance();
+
     isWavyTransitionRunning = false;
     if (onComplete) onComplete();
   };
@@ -1095,8 +1410,19 @@ function executeWavyClose({
 
   if (bodyClass) document.body.classList.remove(bodyClass);
 
+  // Ensure water-splash intro (bg-intro.mp4) is pre-cued at 0s behind the closing subpage
+  prepareMainIntroVideo();
+
   pageEl.classList.remove("active");
   pageEl.classList.add("circle-transitioning");
+
+  // Start water-splash intro at 220ms so peak cyan splash bursts right as subpage clears (480ms)
+  if (mainIntroPlayTimer) clearTimeout(mainIntroPlayTimer);
+  mainIntroPlayTimer = setTimeout(() => {
+    mainIntroPlayTimer = null;
+    playMainIntroVideo();
+    triggerMainMenuEntrance();
+  }, 220);
 
   const anim = pageEl.animate([
     { 
@@ -1124,12 +1450,15 @@ function executeWavyClose({
     pageEl.style.clipPath = "";
     pageEl.setAttribute("aria-hidden", "true");
     if (videoEl) videoEl.pause();
-    // Ensure active main menu video (intro splash or loop) is playing cleanly
-    const activeMainVid = hasSwitchedToLoop ? bgVideoLoop : bgVideoIntro;
-    if (activeMainVid && activeMainVid.paused) {
-      activeMainVid.muted = true;
-      activeMainVid.play().catch(() => {});
+
+    // Guarantee water-splash intro is actively playing
+    if (!hasSwitchedToLoop && bgVideoIntro && bgVideoIntro.paused) {
+      playMainIntroVideo();
+    } else if (hasSwitchedToLoop && bgVideoLoop && bgVideoLoop.paused) {
+      bgVideoLoop.muted = true;
+      bgVideoLoop.play().catch(() => {});
     }
+
     try { anim.cancel(); } catch (_) {}
     isWavyTransitionRunning = false;
     if (onComplete) onComplete();
@@ -1455,6 +1784,7 @@ function openProjectPage(clickEvent) {
   isProjectPageOpen = true;
   selectedSlinkIndex = 0;
   playSFX();
+  switchBgmForRoute("project");
 
   executeWavyReveal({
     pageEl: projectPage,
@@ -1473,6 +1803,7 @@ function closeProjectPage() {
   if (!isProjectPageOpen || isWavyTransitionRunning) return;
   isProjectPageOpen = false;
   stopStageAnimationLoop();
+  switchBgmForRoute("main");
 
   executeWavyClose({
     pageEl: projectPage,
@@ -1591,6 +1922,7 @@ function openSkillPage(clickEvent) {
   if (isSkillPageOpen || isWavyTransitionRunning) return;
   isSkillPageOpen = true;
   playSFX();
+  switchBgmForRoute("skills");
 
   executeWavyReveal({
     pageEl: skillPage,
@@ -1608,6 +1940,7 @@ function openSkillPage(clickEvent) {
 function closeSkillPage() {
   if (!isSkillPageOpen || isWavyTransitionRunning) return;
   isSkillPageOpen = false;
+  switchBgmForRoute("main");
 
   executeWavyClose({
     pageEl: skillPage,
@@ -1632,6 +1965,7 @@ function openAboutPage(clickEvent) {
   if (isAboutPageOpen || isWavyTransitionRunning) return;
   isAboutPageOpen = true;
   playSFX();
+  switchBgmForRoute("about");
 
   executeWavyReveal({
     pageEl: aboutPage,
@@ -1647,6 +1981,7 @@ function openAboutPage(clickEvent) {
 function closeAboutPage() {
   if (!isAboutPageOpen || isWavyTransitionRunning) return;
   isAboutPageOpen = false;
+  switchBgmForRoute("main");
 
   executeWavyClose({
     pageEl: aboutPage,
@@ -1685,6 +2020,7 @@ function openContactPage(clickEvent) {
   if (isContactPageOpen || isWavyTransitionRunning) return;
   isContactPageOpen = true;
   playSFX();
+  switchBgmForRoute("contact");
 
   executeWavyReveal({
     pageEl: contactPage,
@@ -1701,6 +2037,7 @@ function openContactPage(clickEvent) {
 function closeContactPage() {
   if (!isContactPageOpen || isWavyTransitionRunning) return;
   isContactPageOpen = false;
+  switchBgmForRoute("main");
 
   executeWavyClose({
     pageEl: contactPage,
@@ -1736,80 +2073,7 @@ function getCertTriggerOrigin(clickEvent) {
 
 const getCertExitOrigin = () => getExitOrigin(certBackBtn, window.innerWidth - 120, window.innerHeight - 55);
 
-function switchToKotoneLoopVideo() {
-  if (hasSwitchedKotoneLoop || !isCertPageOpen) return;
-  hasSwitchedKotoneLoop = true;
 
-  if (kotoneIntroTimer) {
-    clearTimeout(kotoneIntroTimer);
-    kotoneIntroTimer = null;
-  }
-
-  if (certBgVideo) {
-    if (certBgVideo.preload !== "auto") certBgVideo.preload = "auto";
-    certBgVideo.muted = true;
-    certBgVideo.play().catch(() => {});
-  }
-
-  if (certBgVideoIntro) {
-    certBgVideoIntro.classList.add("fade-out");
-    setTimeout(() => {
-      if (certBgVideoIntro && hasSwitchedKotoneLoop) {
-        certBgVideoIntro.pause();
-        certBgVideoIntro.style.display = "none";
-      }
-    }, 450);
-  }
-}
-
-if (certBgVideoIntro) {
-  certBgVideoIntro.addEventListener("ended", switchToKotoneLoopVideo);
-  certBgVideoIntro.addEventListener("error", switchToKotoneLoopVideo);
-}
-
-function startKotoneVideoSequence() {
-  hasSwitchedKotoneLoop = false;
-  if (kotoneIntroTimer) {
-    clearTimeout(kotoneIntroTimer);
-    kotoneIntroTimer = null;
-  }
-
-  if (certBgVideo) {
-    if (certBgVideo.preload !== "auto") certBgVideo.preload = "auto";
-    certBgVideo.pause();
-    try { certBgVideo.currentTime = 0; } catch (_) {}
-    certBgVideo.muted = true;
-  }
-
-  if (certBgVideoIntro) {
-    certBgVideoIntro.style.display = "block";
-    certBgVideoIntro.classList.remove("fade-out");
-    certBgVideoIntro.muted = true;
-    try { certBgVideoIntro.currentTime = 0; } catch (_) {}
-    const playP = certBgVideoIntro.play();
-    if (playP !== undefined) {
-      playP.catch(() => switchToKotoneLoopVideo());
-    }
-    kotoneIntroTimer = setTimeout(switchToKotoneLoopVideo, KOTONE_INTRO_DURATION_MS);
-  } else {
-    switchToKotoneLoopVideo();
-  }
-}
-
-function stopKotoneVideoSequence() {
-  hasSwitchedKotoneLoop = false;
-  if (kotoneIntroTimer) {
-    clearTimeout(kotoneIntroTimer);
-    kotoneIntroTimer = null;
-  }
-  if (certBgVideoIntro) {
-    certBgVideoIntro.pause();
-    certBgVideoIntro.classList.remove("fade-out");
-  }
-  if (certBgVideo) {
-    certBgVideo.pause();
-  }
-}
 
 function renderCertTabs() {
   if (!certTabsNav) return;
@@ -1927,19 +2191,19 @@ function openCertPage(clickEvent) {
   if (isCertPageOpen || isWavyTransitionRunning || isProjectPageOpen || isSkillPageOpen || isAboutPageOpen || isContactPageOpen) return;
   isCertPageOpen = true;
   playSFX();
+  switchBgmForRoute("certs");
 
   executeWavyReveal({
     pageEl: certPage,
     origin: getCertTriggerOrigin(clickEvent),
     bodyClass: "cert-screen-active",
-    videoEl: null,
+    videoEl: certBgVideo,
     onStart: () => {
       const meta = certTabsList.find((t) => t.id === currentCertTab);
       if (certHeaderText && meta) certHeaderText.textContent = meta.banner;
       renderCertTabs();
       renderCertificates();
       triggerCertTitleAnimation();
-      startKotoneVideoSequence();
     }
   });
 }
@@ -1947,13 +2211,13 @@ function openCertPage(clickEvent) {
 function closeCertPage() {
   if (!isCertPageOpen || isWavyTransitionRunning) return;
   isCertPageOpen = false;
-  stopKotoneVideoSequence();
+  switchBgmForRoute("main");
 
   executeWavyClose({
     pageEl: certPage,
     exitOrigin: getCertExitOrigin(),
     bodyClass: "cert-screen-active",
-    videoEl: null
+    videoEl: certBgVideo
   });
 }
 
@@ -2075,17 +2339,39 @@ function handleOptionConfirm(index, clickEvent) {
 }
 
 // --------------------------------------------------------------------------
-// 11. Background Video Flow in Menu Utama (Intro -> Loop Seamless Cut + Replay)
+// 11. Background Video Flow in Menu Utama (Intro Water Splash -> Seamless Loop)
 // --------------------------------------------------------------------------
 let hasSwitchedToLoop = false;
 let mainIntroFadeTimer = null;
+let mainIntroPlayTimer = null;
 
-function replayMainIntroVideo() {
+function resetMainMenuEntrance() {
+  const menuColumn = document.getElementById("menu-column");
+  if (menuColumn) menuColumn.classList.remove("menu-entered");
+  const menuProfileHeader = document.getElementById("menu-profile-header");
+  if (menuProfileHeader) menuProfileHeader.classList.remove("menu-entered");
+}
+
+function triggerMainMenuEntrance() {
+  const menuColumn = document.getElementById("menu-column");
+  const menuProfileHeader = document.getElementById("menu-profile-header");
+  if (menuColumn) {
+    menuColumn.classList.remove("menu-entered");
+    void menuColumn.offsetWidth;
+    menuColumn.classList.add("menu-entered");
+  }
+  if (menuProfileHeader) {
+    menuProfileHeader.classList.remove("menu-entered");
+    void menuProfileHeader.offsetWidth;
+    menuProfileHeader.classList.add("menu-entered");
+  }
+}
+
+function prepareMainIntroVideo() {
   if (mainIntroFadeTimer) {
     clearTimeout(mainIntroFadeTimer);
     mainIntroFadeTimer = null;
   }
-  hasSwitchedToLoop = false;
 
   if (bgVideoLoop) {
     bgVideoLoop.pause();
@@ -2095,10 +2381,30 @@ function replayMainIntroVideo() {
 
   if (bgVideoIntro) {
     if (bgVideoIntro.preload !== "auto") bgVideoIntro.preload = "auto";
+    bgVideoIntro.pause();
+    bgVideoIntro.muted = true;
+    bgVideoIntro.defaultMuted = true;
+    try { bgVideoIntro.currentTime = 0; } catch (_) {}
+    bgVideoIntro.style.display = "block";
+    bgVideoIntro.classList.remove("fade-out");
+    hasSwitchedToLoop = false;
+  }
+}
+
+function playMainIntroVideo() {
+  if (mainIntroFadeTimer) {
+    clearTimeout(mainIntroFadeTimer);
+    mainIntroFadeTimer = null;
+  }
+
+  if (bgVideoIntro) {
     bgVideoIntro.style.display = "block";
     bgVideoIntro.classList.remove("fade-out");
     bgVideoIntro.muted = true;
-    try { bgVideoIntro.currentTime = 0; } catch (_) {}
+    hasSwitchedToLoop = false;
+    if (bgVideoIntro.currentTime > 0.35) {
+      try { bgVideoIntro.currentTime = 0; } catch (_) {}
+    }
     const playP = bgVideoIntro.play();
     if (playP !== undefined) {
       playP.catch(() => {
@@ -2148,16 +2454,20 @@ function switchToLoopVideo() {
 }
 
 if (bgVideoIntro) {
-  bgVideoIntro.addEventListener("ended", switchToLoopVideo);
+  bgVideoIntro.addEventListener("ended", () => {
+    if (!bgVideoIntro.seeking && bgVideoIntro.currentTime > 0.5) {
+      switchToLoopVideo();
+    }
+  });
   bgVideoIntro.addEventListener("error", switchToLoopVideo);
   bgVideoIntro.addEventListener("timeupdate", () => {
-    if (!hasSwitchedToLoop && bgVideoIntro.duration > 0) {
+    if (!hasSwitchedToLoop && !bgVideoIntro.seeking && bgVideoIntro.duration > 0) {
       if (bgVideoIntro.currentTime >= bgVideoIntro.duration * 0.4) {
         if (bgVideoLoop && bgVideoLoop.preload !== "auto") {
           bgVideoLoop.preload = "auto";
         }
       }
-      if (bgVideoIntro.currentTime >= bgVideoIntro.duration - 0.08) {
+      if (bgVideoIntro.currentTime > 0.5 && bgVideoIntro.currentTime >= bgVideoIntro.duration - 0.12) {
         switchToLoopVideo();
       }
     }
@@ -2248,6 +2558,7 @@ function enterExperience() {
   experienceEntryTime = Date.now();
 
   playMenuUtamaSFX();
+  switchBgmForRoute(getActivePortfolioRoute());
 
   if (loadingScreen) {
     loadingScreen.classList.add("dismissed");
@@ -2315,6 +2626,13 @@ document.addEventListener("keydown", (e) => {
     if (isLoaded || e.key === "Enter" || e.key === " ") {
       enterExperience();
     }
+    return;
+  }
+
+  // Global Shortcut: M to Mute / Unmute BGM on any screen
+  if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    toggleBgmMute();
     return;
   }
 
@@ -2448,6 +2766,8 @@ window.openContactPage = openContactPage;
 window.closeContactPage = closeContactPage;
 window.triggerContactPhoneAnimation = triggerContactPhoneAnimation;
 window.playWavyCircleTransition = playWavyCircleTransition;
+window.toggleBgmMute = toggleBgmMute;
+window.switchBgmForRoute = switchBgmForRoute;
 
 if (urlParams.get("page") === "project") {
   if (loadingScreen) loadingScreen.style.display = "none";

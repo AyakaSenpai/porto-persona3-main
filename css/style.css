@@ -4423,3 +4423,498 @@ body.cert-screen-active #menu-profile-header {
     border-bottom: 1.5px solid rgba(255, 122, 162, 0.35);
   }
 }
+
+
+/* ==========================================================================
+   P3R VINYL DISC BGM PLAYER HUD ("PIRING KASET" + DYNAMIC TRACK TITLE) (v49)
+   Authentic Persona 3 Reload Cyan Theme + Automatic Kotone Shiomi Pink Theme
+   ========================================================================== */
+.p3r-bgm-hud {
+  position: fixed;
+  left: 2.1rem;
+  bottom: 1.35rem;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-44px, 0, 0);
+  transition:
+    opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    left 0.32s ease,
+    right 0.32s ease;
+  user-select: none;
+}
+
+.p3r-bgm-hud.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+/* On Desktop CONTACT screen, ESC Close is bottom-left -> glide BGM HUD cleanly to bottom-right */
+@media (min-width: 1024px) {
+  body.contact-screen-active .p3r-bgm-hud {
+    left: auto;
+    right: 2.4rem;
+    bottom: 2.0rem;
+  }
+}
+
+.p3r-bgm-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+  color: #ffffff;
+}
+
+/* Spinning Record Platter Housing ("Piring Kaset") */
+.p3r-disc-housing {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.p3r-bgm-toggle:hover .p3r-disc-housing {
+  transform: scale(1.07);
+}
+
+.p3r-disc-glow {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 207, 251, 0.55) 0%, rgba(1, 95, 204, 0.12) 60%, transparent 74%);
+  opacity: 0.45;
+  transition: opacity 0.28s ease, background 0.35s ease;
+  pointer-events: none;
+}
+
+.p3r-bgm-hud.is-playing .p3r-disc-glow {
+  opacity: 0.95;
+  animation: p3rDiscPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes p3rDiscPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.p3r-disc-platter {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(0, 8, 28, 0.85), 0 0 0 2px rgba(22, 207, 251, 0.85);
+  animation: p3rDiscSpin 3.6s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+  transition: box-shadow 0.32s ease;
+}
+
+.p3r-bgm-hud.is-playing .p3r-disc-platter {
+  animation-play-state: running;
+}
+
+.p3r-bgm-hud.is-muted .p3r-disc-platter {
+  filter: grayscale(0.45) brightness(0.82);
+}
+
+@keyframes p3rDiscSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.p3r-disc-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Sleek Turntable Tonearm Needle */
+.p3r-disc-arm {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 5px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffffff 0%, #8ee6ff 65%, #e60024 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  transform-origin: 50% 3px;
+  transform: rotate(-36deg);
+  transition: transform 0.32s cubic-bezier(0.2, 1, 0.35, 1);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.p3r-disc-arm::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #041536;
+}
+
+.p3r-bgm-hud.is-playing .p3r-disc-arm {
+  transform: rotate(16deg);
+}
+
+/* Slanted Persona 3 Reload Now-Playing Plate */
+.p3r-bgm-plate {
+  position: relative;
+  margin-left: -18px;
+  padding: 8px 18px 8px 28px;
+  min-width: 230px;
+  max-width: 295px;
+  background: linear-gradient(105deg, rgba(2, 13, 38, 0.94) 0%, rgba(4, 24, 66, 0.90) 76%, rgba(1, 56, 132, 0.84) 100%);
+  border: 1.5px solid rgba(81, 240, 255, 0.65);
+  border-left: none;
+  transform: skewX(-14deg);
+  box-shadow: 0 10px 28px rgba(0, 8, 28, 0.78), 3px 3px 0 rgba(22, 207, 251, 0.35);
+  overflow: hidden;
+  transition: border-color 0.3s ease, background 0.35s ease, box-shadow 0.3s ease;
+}
+
+.p3r-bgm-plate::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  background: #16cffb;
+  transition: background 0.35s ease;
+}
+
+.p3r-bgm-toggle:hover .p3r-bgm-plate {
+  border-color: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 140, 255, 0.42), 4px 4px 0 #16cffb;
+}
+
+.p3r-bgm-top-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transform: skewX(14deg);
+  margin-bottom: 2px;
+}
+
+/* Animated 4-Bar Audio Equalizer */
+.p3r-bgm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.p3r-bgm-eq span {
+  display: block;
+  width: 2.5px;
+  height: 3px;
+  background: #51f0ff;
+  border-radius: 1px;
+  transition: height 0.2s ease, background 0.35s ease;
+}
+
+.p3r-bgm-hud.is-playing .p3r-bgm-eq span:nth-child(1) { animation: p3rEqBar 0.75s ease-in-out infinite 0.00s; }
+.p3r-bgm-hud.is-playing .p3r-bgm-eq span:nth-child(2) { animation: p3rEqBar 0.62s ease-in-out infinite 0.14s; }
+.p3r-bgm-hud.is-playing .p3r-bgm-eq span:nth-child(3) { animation: p3rEqBar 0.84s ease-in-out infinite 0.28s; }
+.p3r-bgm-hud.is-playing .p3r-bgm-eq span:nth-child(4) { animation: p3rEqBar 0.68s ease-in-out infinite 0.08s; }
+
+@keyframes p3rEqBar {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
+}
+
+.p3r-bgm-feature {
+  font-family: var(--font-new-rodin-ub), var(--font-poppins), sans-serif;
+  font-size: 0.63rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.09em;
+  color: #7de6fd;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.p3r-bgm-status {
+  margin-left: auto;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.p3r-bgm-hud.is-playing .p3r-bgm-status {
+  background: #16cffb;
+  color: #021230;
+}
+
+.p3r-bgm-hud.is-awaiting .p3r-bgm-status {
+  background: #e60024;
+  color: #ffffff;
+  animation: p3rHintBlink 1.3s ease-in-out infinite;
+}
+
+.p3r-bgm-title-viewport {
+  transform: skewX(14deg);
+  overflow: hidden;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.p3r-bgm-title {
+  display: inline-block;
+  font-family: var(--font-skip), var(--font-poppins), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-style: italic;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.p3r-bgm-title.track-swap-anim {
+  animation: p3rTrackSwap 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.p3r-bgm-title.is-scrolling {
+  padding-right: 36px;
+  animation: p3rTrackMarquee 10s linear infinite;
+}
+
+@keyframes p3rTrackSwap {
+  0% { opacity: 0; transform: translateX(18px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes p3rTrackMarquee {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--marquee-dist, -40%)); }
+}
+
+.p3r-bgm-artist {
+  transform: skewX(14deg);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: #a9d9f7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+/* Hover Volume Drawer (Desktop Only) */
+.p3r-bgm-vol-drawer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(2, 13, 38, 0.92);
+  border: 1.5px solid rgba(81, 240, 255, 0.45);
+  transform: skewX(-14deg);
+  opacity: 0;
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-width: 0;
+  overflow: hidden;
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.p3r-bgm-hud:hover .p3r-bgm-vol-drawer,
+.p3r-bgm-hud:focus-within .p3r-bgm-vol-drawer {
+  opacity: 1;
+  max-width: 132px;
+  padding: 6px 11px;
+  border-width: 1.5px;
+  pointer-events: auto;
+}
+
+.p3r-bgm-key-chip {
+  transform: skewX(14deg);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #16cffb;
+  color: #021230;
+  font-family: var(--font-rodin), sans-serif;
+  font-size: 0.62rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.p3r-bgm-vol-slider {
+  transform: skewX(14deg);
+  width: 78px;
+  height: 4px;
+  accent-color: #16cffb;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   KOTONE SHIOMI PINK / CRIMSON BGM HUD THEME (Active on CERTS & MAGANG)
+   ========================================================================== */
+body.cert-screen-active .p3r-disc-glow,
+.p3r-bgm-hud.kotone-theme .p3r-disc-glow {
+  background: radial-gradient(circle, rgba(255, 90, 138, 0.65) 0%, rgba(190, 18, 60, 0.16) 60%, transparent 74%);
+}
+
+body.cert-screen-active .p3r-disc-platter,
+.p3r-bgm-hud.kotone-theme .p3r-disc-platter {
+  box-shadow: 0 6px 20px rgba(32, 3, 14, 0.88), 0 0 0 2px rgba(255, 107, 152, 0.9);
+}
+
+body.cert-screen-active .p3r-disc-label-ring,
+.p3r-bgm-hud.kotone-theme .p3r-disc-label-ring {
+  fill: #ff5a8a;
+}
+
+body.cert-screen-active .p3r-disc-label-inner,
+.p3r-bgm-hud.kotone-theme .p3r-disc-label-inner {
+  fill: #3b0719;
+}
+
+body.cert-screen-active .p3r-bgm-plate,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-plate {
+  background: linear-gradient(105deg, rgba(28, 4, 14, 0.95) 0%, rgba(72, 10, 32, 0.92) 76%, rgba(155, 19, 64, 0.86) 100%);
+  border-color: rgba(255, 122, 162, 0.72);
+  box-shadow: 0 10px 28px rgba(28, 3, 14, 0.82), 3px 3px 0 rgba(255, 90, 138, 0.42);
+}
+
+body.cert-screen-active .p3r-bgm-plate::after,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-plate::after {
+  background: #ff5a8a;
+}
+
+body.cert-screen-active .p3r-bgm-eq span,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-eq span {
+  background: #ff7aa2;
+}
+
+body.cert-screen-active .p3r-bgm-feature,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-feature {
+  color: #ffb8cb;
+}
+
+body.cert-screen-active .p3r-bgm-artist,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-artist {
+  color: #ffd1df;
+}
+
+body.cert-screen-active .p3r-bgm-hud.is-playing .p3r-bgm-status,
+.p3r-bgm-hud.kotone-theme.is-playing .p3r-bgm-status {
+  background: #ff5a8a;
+  color: #1b040c;
+}
+
+body.cert-screen-active .p3r-bgm-key-chip,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-key-chip {
+  background: #ff5a8a;
+  color: #1b040c;
+}
+
+body.cert-screen-active .p3r-bgm-vol-drawer,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-vol-drawer {
+  background: rgba(28, 4, 14, 0.94);
+  border-color: rgba(255, 122, 162, 0.55);
+}
+
+body.cert-screen-active .p3r-bgm-vol-slider,
+.p3r-bgm-hud.kotone-theme .p3r-bgm-vol-slider {
+  accent-color: #ff5a8a;
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE BGM HUD (<= 1023px)
+   Compact bottom-left pill that pairs cleanly beside the right-aligned ESC bar
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .p3r-bgm-hud {
+    left: 10px;
+    right: auto;
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 126px);
+  }
+
+  .p3r-disc-housing {
+    width: 44px;
+    height: 44px;
+  }
+
+  .p3r-disc-platter {
+    width: 42px;
+    height: 42px;
+  }
+
+  .p3r-disc-arm {
+    height: 18px;
+    width: 4px;
+  }
+
+  .p3r-bgm-plate {
+    margin-left: -14px;
+    min-width: 146px;
+    max-width: calc(100vw - 160px);
+    padding: 5px 12px 5px 20px;
+    transform: skewX(-10deg);
+  }
+
+  .p3r-bgm-top-row,
+  .p3r-bgm-title-viewport,
+  .p3r-bgm-artist {
+    transform: skewX(10deg);
+  }
+
+  .p3r-bgm-feature {
+    font-size: 0.55rem;
+  }
+
+  .p3r-bgm-status {
+    font-size: 0.50rem;
+    padding: 1px 4px;
+  }
+
+  .p3r-bgm-title {
+    font-size: 0.76rem;
+  }
+
+  .p3r-bgm-artist {
+    display: none;
+  }
+
+  .p3r-bgm-vol-drawer {
+    display: none !important;
+  }
+}
