@@ -344,6 +344,112 @@ const certificatesData = [
   }
 ];
 
+
+function makeKotonePlaceholder(code, label, sublabel) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500"><defs><linearGradient id="kg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b0714"/><stop offset="55%" stop-color="#6b1030"/><stop offset="100%" stop-color="#19040c"/></linearGradient></defs><rect width="800" height="500" fill="url(#kg)"/><polygon points="0,370 800,255 800,335 0,445" fill="#ff5a8a" opacity="0.22"/><polygon points="560,0 800,0 800,210 640,245" fill="#ff85a8" opacity="0.18"/><rect x="28" y="28" width="744" height="444" fill="none" stroke="#ff7aa2" stroke-width="3" opacity="0.7"/><polygon points="48,74 218,74 198,112 28,112" fill="#ff5a8a"/><text x="122" y="99" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="18" fill="#1b040c">${code}</text><text x="400" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">${label}</text><text x="400" y="288" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600" font-size="20" fill="#ffb8cb">${sublabel}</text><line x1="190" y1="332" x2="610" y2="332" stroke="#ff7aa2" stroke-width="2" opacity="0.65"/><text x="400" y="378" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#ffd6e2" opacity="0.85">Simpan foto asli di assets/magang/ untuk mengganti preview ini</text></svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+const certTabsList = [
+  { id: "certificates", code: "01", label: "CERTIFICATES", banner: "CERTIFICATES" },
+  { id: "internship",   code: "02", label: "DOKUMEN MAGANG", banner: "INTERNSHIP" }
+];
+
+const internshipDocsData = [
+  {
+    id: "magang-perhutani-app",
+    badge: "MAGANG · DIVISI TI",
+    issuer: "PERUM PERHUTANI KANTOR PUSAT",
+    title: "Pengembangan Aplikasi Presensi Mobile DANI (Flutter)",
+    year: "Apr – Jul 2026 · Pasar Minggu, Jakarta Selatan",
+    desc: "Merancang dan membangun prototipe aplikasi presensi mobile pegawai berbasis Flutter dengan validasi koordinat GPS, peta interaktif, dan sinkronisasi REST API staging.",
+    image: "assets/magang/magang-1.jpg",
+    fallbackImage: makeKotonePlaceholder("DOC 01 · FLUTTER", "APLIKASI PRESENSI DANI", "Divisi TI Perum Perhutani Kantor Pusat"),
+    tags: ["Kerja Praktik", "Flutter & Dart", "GPS Geolocator", "REST API", "Perum Perhutani"],
+    details: [
+      {
+        title: "Peran & Tanggung Jawab",
+        desc: "Memimpin tim Kerja Praktik beranggotakan 3 mahasiswa Teknik Informatika UNPAM dalam perancangan UI/UX hingga implementasi kode Flutter."
+      },
+      {
+        title: "Output Utama",
+        desc: "Prototipe aplikasi mobile DANI yang terintegrasi ke endpoint staging stg-dani.perhutani.id lengkap dengan dark/light mode dan riwayat kehadiran."
+      }
+    ],
+    verifyUrl: "https://github.com/AyakaSenpai",
+    verifyLabel: "VIEW GITHUB PROFILE"
+  },
+  {
+    id: "magang-offline-sync",
+    badge: "TESTING · OFFLINE-FIRST",
+    issuer: "PERUM PERHUTANI · FIELD TEST",
+    title: "Uji Lapangan Offline-First SQLite & Smart Notification",
+    year: "Mei – Jun 2026 · Validasi Teknis",
+    desc: "Pengujian skenario sinyal lemah/offline memakai antrean lokal SQLite (sqflite) dengan auto-sync saat internet kembali, plus 3 kanal pengingat absen berbasis zona waktu perangkat.",
+    image: "assets/magang/magang-2.jpg",
+    fallbackImage: makeKotonePlaceholder("DOC 02 · OFFLINE SYNC", "SQLITE & GPS VALIDATION", "Auto-Sync & Smart Notification Testing"),
+    tags: ["SQLite (sqflite)", "Connectivity Plus", "Offline-First", "Timezone Alerts"],
+    details: [
+      {
+        title: "Integritas Waktu Perangkat",
+        desc: "Memastikan data absensi offline mengirim field tanggal (Y-m-d) dan jam asli (H:i:s) agar catatan kehadiran tetap akurat saat tersinkronisasi ke server."
+      },
+      {
+        title: "Validasi Radius & Error UX",
+        desc: "Pengujian perhitungan jarak radius kantor menggunakan Geolocator dan flutter_map serta pembedaan error jaringan dengan riwayat kosong."
+      }
+    ],
+    verifyUrl: "https://github.com/AyakaSenpai",
+    verifyLabel: "VIEW GITHUB PROFILE"
+  },
+  {
+    id: "magang-koordinasi-tim",
+    badge: "KOLABORASI · TIM KP",
+    issuer: "DIVISI TI · PERUM PERHUTANI",
+    title: "Koordinasi Mentor Backend & Evaluasi Sistem Presensi",
+    year: "Apr – Jul 2026 · Dokumentasi Kegiatan",
+    desc: "Sesi diskusi teknis, penyesuaian struktur payload API bersama mentor Divisi TI, serta evaluasi kebijakan kehadiran pegawai secara langsung di lingkungan kerja BUMN.",
+    image: "assets/magang/magang-3.jpg",
+    fallbackImage: makeKotonePlaceholder("DOC 03 · TEAMWORK", "DISKUSI & EVALUASI TI", "Koordinasi Mentor Divisi TI Perhutani"),
+    tags: ["Team Leadership", "API Integration", "Agile Collaboration", "BUMN Internship"],
+    details: [
+      {
+        title: "Sinkronisasi Backend & Mobile",
+        desc: "Menyelaraskan kontrak JSON autentikasi, profil pegawai, absensi harian, dan riwayat bulanan bersama pembimbing teknis."
+      },
+      {
+        title: "Dokumentasi Kerja Praktik",
+        desc: "Menyusun laporan teknis, diagram alur sistem, dan panduan penggunaan aplikasi untuk kebutuhan serah terima magang."
+      }
+    ],
+    verifyUrl: "https://github.com/AyakaSenpai",
+    verifyLabel: "VIEW GITHUB PROFILE"
+  },
+  {
+    id: "magang-seminar-jurnal",
+    badge: "SEMINAR KP & PUBLIKASI",
+    issuer: "UNIVERSITAS PAMULANG · IMJSSEM",
+    title: "Seminar Kerja Praktik & Manuskrip Jurnal IMJSSEM",
+    year: "Jun – Jul 2026 · Presentasi & Publikasi",
+    desc: "Pemaparan hasil magang Kerja Praktik di Fakultas Ilmu Komputer Universitas Pamulang serta penyusunan artikel ilmiah berbasis pengembangan aplikasi presensi mobile DANI.",
+    image: "assets/magang/magang-4.jpg",
+    fallbackImage: makeKotonePlaceholder("DOC 04 · SEMINAR KP", "PRESENTASI & JURNAL", "Universitas Pamulang · IMJSSEM"),
+    tags: ["Seminar KP", "Academic Writing", "IMJSSEM", "Teknik Informatika UNPAM"],
+    details: [
+      {
+        title: "Presentasi & Demo Langsung",
+        desc: "Mendemonstrasikan alur presensi GPS, mode offline, dan notifikasi pengingat di hadapan dosen penguji Seminar Kerja Praktik."
+      },
+      {
+        title: "Lanjutan Riset Skripsi",
+        desc: "Menjadi fondasi penelitian skripsi Analisis Pola Kehadiran Pegawai menggunakan Decision Tree dan K-Nearest Neighbors (KNN)."
+      }
+    ],
+    verifyUrl: "https://github.com/AyakaSenpai",
+    verifyLabel: "VIEW GITHUB PROFILE"
+  }
+];
+
 // 2. Global State & DOM Element Cache
 // --------------------------------------------------------------------------
 let isLoaded = false;
@@ -355,6 +461,10 @@ let selectedSlinkIndex = 0;
 let isSkillPageOpen = false;
 let currentSkillTab = "frontend";
 let isCertPageOpen = false;
+let currentCertTab = "certificates";
+let kotoneIntroTimer = null;
+let hasSwitchedKotoneLoop = false;
+const KOTONE_INTRO_DURATION_MS = 1800; // Ubah ke 1000-2000 (ms) sesuai durasi intro yang diinginkan
 let isAboutPageOpen = false;
 let isContactPageOpen = false;
 let selectedContactIndex = 0;
@@ -400,11 +510,16 @@ const skillBackBtn = document.getElementById("skill-back-btn");
 const skillTabPrevBtn = document.getElementById("skill-tab-prev-btn");
 const skillTabNextBtn = document.getElementById("skill-tab-next-btn");
 
-// DOM Elements: Certificates Screen
+// DOM Elements: Certificates & Magang Screen (Kotone Shiomi)
 const certPage = document.getElementById("cert-page");
+const certBgVideoIntro = document.getElementById("cert-bg-video-intro");
 const certBgVideo = document.getElementById("cert-bg-video");
 const certHeaderDiv = document.getElementById("cert-header-div");
+const certHeaderText = document.getElementById("cert-header-text");
+const certTabsNav = document.getElementById("cert-tabs-nav");
 const certGrid = document.getElementById("p3r-cert-grid");
+const certTabPrevBtn = document.getElementById("cert-tab-prev-btn");
+const certTabNextBtn = document.getElementById("cert-tab-next-btn");
 const certBackBtn = document.getElementById("cert-back-btn");
 
 // DOM Elements: About Screen
@@ -625,7 +740,7 @@ async function unlockAudioEngine() {
   if (isStarted) {
     const activeVid = isProjectPageOpen ? slinkBgVideo
       : isSkillPageOpen ? skillBgVideo
-      : isCertPageOpen ? certBgVideo
+      : isCertPageOpen ? (hasSwitchedKotoneLoop ? certBgVideo : certBgVideoIntro)
       : isAboutPageOpen ? aboutBgVideo
       : isContactPageOpen ? contactBgVideo
       : (hasSwitchedToLoop ? bgVideoLoop : bgVideoIntro);
@@ -1583,7 +1698,7 @@ function closeContactPage() {
 }
 
 // --------------------------------------------------------------------------
-// 9B. Subpage: CERTIFICATES (Cisco CCNA & Verified Credentials)
+// 9B. Subpage: CERTIFICATES & DOKUMENTASI MAGANG (Kotone Shiomi UI)
 // --------------------------------------------------------------------------
 function triggerCertTitleAnimation() {
   if (certHeaderDiv) {
@@ -1608,49 +1723,186 @@ function getCertTriggerOrigin(clickEvent) {
 
 const getCertExitOrigin = () => getExitOrigin(certBackBtn, window.innerWidth - 120, window.innerHeight - 55);
 
+function switchToKotoneLoopVideo() {
+  if (hasSwitchedKotoneLoop || !isCertPageOpen) return;
+  hasSwitchedKotoneLoop = true;
+
+  if (kotoneIntroTimer) {
+    clearTimeout(kotoneIntroTimer);
+    kotoneIntroTimer = null;
+  }
+
+  if (certBgVideo) {
+    if (certBgVideo.preload !== "auto") certBgVideo.preload = "auto";
+    certBgVideo.muted = true;
+    certBgVideo.play().catch(() => {});
+  }
+
+  if (certBgVideoIntro) {
+    certBgVideoIntro.classList.add("fade-out");
+    setTimeout(() => {
+      if (certBgVideoIntro && hasSwitchedKotoneLoop) {
+        certBgVideoIntro.pause();
+        certBgVideoIntro.style.display = "none";
+      }
+    }, 450);
+  }
+}
+
+if (certBgVideoIntro) {
+  certBgVideoIntro.addEventListener("ended", switchToKotoneLoopVideo);
+  certBgVideoIntro.addEventListener("error", switchToKotoneLoopVideo);
+}
+
+function startKotoneVideoSequence() {
+  hasSwitchedKotoneLoop = false;
+  if (kotoneIntroTimer) {
+    clearTimeout(kotoneIntroTimer);
+    kotoneIntroTimer = null;
+  }
+
+  if (certBgVideo) {
+    if (certBgVideo.preload !== "auto") certBgVideo.preload = "auto";
+    certBgVideo.pause();
+    try { certBgVideo.currentTime = 0; } catch (_) {}
+    certBgVideo.muted = true;
+  }
+
+  if (certBgVideoIntro) {
+    certBgVideoIntro.style.display = "block";
+    certBgVideoIntro.classList.remove("fade-out");
+    certBgVideoIntro.muted = true;
+    try { certBgVideoIntro.currentTime = 0; } catch (_) {}
+    const playP = certBgVideoIntro.play();
+    if (playP !== undefined) {
+      playP.catch(() => switchToKotoneLoopVideo());
+    }
+    kotoneIntroTimer = setTimeout(switchToKotoneLoopVideo, KOTONE_INTRO_DURATION_MS);
+  } else {
+    switchToKotoneLoopVideo();
+  }
+}
+
+function stopKotoneVideoSequence() {
+  hasSwitchedKotoneLoop = false;
+  if (kotoneIntroTimer) {
+    clearTimeout(kotoneIntroTimer);
+    kotoneIntroTimer = null;
+  }
+  if (certBgVideoIntro) {
+    certBgVideoIntro.pause();
+    certBgVideoIntro.classList.remove("fade-out");
+  }
+  if (certBgVideo) {
+    certBgVideo.pause();
+  }
+}
+
+function renderCertTabs() {
+  if (!certTabsNav) return;
+  certTabsNav.innerHTML = "";
+
+  const certCount = String(certificatesData.length).padStart(2, "0");
+  const magangCount = String(internshipDocsData.length).padStart(2, "0");
+
+  certTabsList.forEach((tab) => {
+    const btn = document.createElement("button");
+    const isActive = tab.id === currentCertTab;
+    btn.type = "button";
+    btn.className = `kotone-tab-btn ${isActive ? "active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+
+    const countStr = tab.id === "certificates" ? certCount : magangCount;
+    btn.innerHTML = `
+      <span class="kotone-tab-code">${tab.code}</span>
+      <span class="kotone-tab-label">${tab.label}</span>
+      <span class="kotone-tab-count">${countStr}</span>
+    `;
+
+    btn.addEventListener("click", () => {
+      if (currentCertTab !== tab.id) {
+        setCertTab(tab.id);
+      }
+    });
+
+    certTabsNav.appendChild(btn);
+  });
+}
+
+function setCertTab(tabId) {
+  currentCertTab = tabId;
+  playSFX();
+  const meta = certTabsList.find((t) => t.id === currentCertTab);
+  if (certHeaderText && meta) {
+    certHeaderText.textContent = meta.banner;
+  }
+  triggerCertTitleAnimation();
+  renderCertTabs();
+  renderCertificates();
+  if (certGrid) certGrid.scrollTop = 0;
+}
+
+function prevCertTab() {
+  const idx = certTabsList.findIndex((t) => t.id === currentCertTab);
+  const prevIdx = (idx - 1 + certTabsList.length) % certTabsList.length;
+  setCertTab(certTabsList[prevIdx].id);
+}
+
+function nextCertTab() {
+  const idx = certTabsList.findIndex((t) => t.id === currentCertTab);
+  const nextIdx = (idx + 1) % certTabsList.length;
+  setCertTab(certTabsList[nextIdx].id);
+}
+
 function renderCertificates() {
   if (!certGrid) return;
   certGrid.innerHTML = "";
 
-  certificatesData.forEach((cert, idx) => {
-    const card = document.createElement("article");
-    card.className = `p3r-cert-card ${cert.featured ? "featured" : ""}`;
-    card.setAttribute("role", "listitem");
-    card.style.animationDelay = `${idx * 0.07}s`;
+  const isMagang = currentCertTab === "internship";
+  const list = isMagang ? internshipDocsData : certificatesData;
 
-    const thumbHTML = cert.image
-      ? `<img src="${cert.image}" onerror="this.onerror=null;this.src='${cert.fallbackImage}';" alt="${cert.title}" />`
-      : `<div class="p3r-cert-emblem">${cert.emblem}</div>`;
+  list.forEach((item, idx) => {
+    const card = document.createElement("article");
+    card.className = `p3r-cert-card ${isMagang ? "is-magang-item" : "is-cert-item"}`;
+    card.setAttribute("role", "listitem");
+    card.style.animationDelay = `${idx * 0.06}s`;
+
+    const fallbackSrc = item.fallbackImage || item.image || "";
+    const thumbHTML = item.image
+      ? `<img src="${item.image}" onerror="this.onerror=null;this.src='${fallbackSrc}';" alt="${item.title}" />`
+      : `<div class="p3r-cert-emblem">${item.emblem || "DOC"}</div>`;
 
     card.innerHTML = `
       <div class="p3r-cert-thumb">
         ${thumbHTML}
-        <span class="p3r-cert-badge-corner">${cert.badge}</span>
+        <span class="p3r-cert-badge-corner">${item.badge}</span>
       </div>
       <div class="p3r-cert-body">
         <div>
-          <div class="p3r-cert-issuer">${cert.issuer}</div>
-          <h3 class="p3r-cert-title">${cert.title}</h3>
-          <p class="p3r-cert-desc">${cert.desc}</p>
+          <div class="p3r-cert-issuer">${item.issuer}</div>
+          <h3 class="p3r-cert-title">${item.title}</h3>
+          <p class="p3r-cert-desc">${item.desc}</p>
         </div>
         <div class="p3r-cert-foot">
-          <span>${cert.year}</span>
+          <span>${item.year}</span>
           <span>INSPECT →</span>
         </div>
       </div>
     `;
 
     card.addEventListener("click", () => {
+      if (portfolioModal) portfolioModal.classList.add("kotone-modal-active");
       openCaseStudyModal({
-        tag: cert.issuer,
-        title: cert.title,
-        summary: `${cert.year} — ${cert.desc}`,
-        tech: cert.tags,
-        cards: cert.details,
-        actionUrl: cert.verifyUrl,
-        actionLabel: cert.verifyLabel || "VIEW PROFILE",
-        mediaImg: cert.image || "",
-        mediaFallback: cert.fallbackImage || ""
+        tag: item.issuer,
+        title: item.title,
+        summary: `${item.year} — ${item.desc}`,
+        tech: item.tags || [],
+        cards: item.details || [],
+        actionUrl: item.verifyUrl || "https://github.com/AyakaSenpai",
+        actionLabel: item.verifyLabel || "VIEW PROFILE",
+        mediaImg: item.image || "",
+        mediaFallback: fallbackSrc
       });
     });
 
@@ -1667,10 +1919,14 @@ function openCertPage(clickEvent) {
     pageEl: certPage,
     origin: getCertTriggerOrigin(clickEvent),
     bodyClass: "cert-screen-active",
-    videoEl: certBgVideo,
+    videoEl: null,
     onStart: () => {
+      const meta = certTabsList.find((t) => t.id === currentCertTab);
+      if (certHeaderText && meta) certHeaderText.textContent = meta.banner;
+      renderCertTabs();
       renderCertificates();
       triggerCertTitleAnimation();
+      startKotoneVideoSequence();
     }
   });
 }
@@ -1678,12 +1934,13 @@ function openCertPage(clickEvent) {
 function closeCertPage() {
   if (!isCertPageOpen || isWavyTransitionRunning) return;
   isCertPageOpen = false;
+  stopKotoneVideoSequence();
 
   executeWavyClose({
     pageEl: certPage,
     exitOrigin: getCertExitOrigin(),
     bodyClass: "cert-screen-active",
-    videoEl: certBgVideo
+    videoEl: null
   });
 }
 
@@ -1784,7 +2041,7 @@ function closeModal() {
   });
 
   closeAnim.onfinish = () => {
-    portfolioModal.classList.remove("active");
+    portfolioModal.classList.remove("active", "kotone-modal-active");
     portfolioModal.setAttribute("aria-hidden", "true");
     portfolioModal.style.clipPath = "";
     try { closeAnim.cancel(); } catch (_) {}
@@ -1979,6 +2236,8 @@ if (portfolioModal) {
 
 if (openCertHudBtn) openCertHudBtn.addEventListener("click", (e) => openCertPage(e));
 if (certBackBtn) certBackBtn.addEventListener("click", closeCertPage);
+if (certTabPrevBtn) certTabPrevBtn.addEventListener("click", prevCertTab);
+if (certTabNextBtn) certTabNextBtn.addEventListener("click", nextCertTab);
 
 if (slinkConfirmBtn) slinkConfirmBtn.addEventListener("click", confirmSlinkSelection);
 if (slinkBackBtn) slinkBackBtn.addEventListener("click", closeProjectPage);
@@ -2049,11 +2308,17 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // Active Screen: Certificates
+  // Active Screen: Certificates & Magang (Kotone Shiomi)
   if (isCertPageOpen) {
     if (e.key === "Escape" || e.key.toLowerCase() === "b" || e.key.toLowerCase() === "backspace") {
       e.preventDefault();
       closeCertPage();
+    } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "q") {
+      e.preventDefault();
+      prevCertTab();
+    } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      nextCertTab();
     }
     return;
   }

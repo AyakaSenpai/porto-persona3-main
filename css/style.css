@@ -4044,3 +4044,382 @@ body.cert-screen-active #menu-profile-header {
     width: 60px;
   }
 }
+
+
+/* ==========================================================================
+   KOTONE SHIOMI THEME — CERTIFICATES & DOKUMENTASI MAGANG (v46)
+   Kotone stands on the right side of the video -> cards dock cleanly on the left
+   ========================================================================== */
+#open-cert-hud-btn {
+  border-color: #ff6b98;
+  box-shadow: 0 6px 20px rgba(45, 5, 22, 0.72), 0 0 18px rgba(255, 90, 138, 0.38);
+}
+
+#open-cert-hud-btn .p3r-cert-hud-key {
+  background: #ff5a8a;
+  color: #1a040c;
+}
+
+#open-cert-hud-btn:hover {
+  background: #fff0f5;
+  color: #2b0714;
+  border-color: #ffffff;
+  box-shadow: 0 8px 26px rgba(255, 90, 138, 0.7);
+}
+
+#open-cert-hud-btn:hover .p3r-cert-hud-key {
+  background: #e11d58;
+  color: #ffffff;
+}
+
+#cert-page.p3r-cert-screen {
+  background: radial-gradient(circle at 75% 45%, #ff5a8a 0%, #9b1340 48%, #1e050f 100%);
+}
+
+#cert-page .kotone-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  pointer-events: none;
+  transition: opacity 420ms ease-out;
+}
+
+#cert-page .kotone-video-intro {
+  z-index: 2;
+  opacity: 1;
+}
+
+#cert-page .kotone-video-intro.fade-out {
+  opacity: 0;
+}
+
+#cert-page .kotone-video-loop {
+  z-index: 1;
+  opacity: 1;
+}
+
+#cert-page .p3r-cert-overlay {
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 4, 12, 0.80) 0%,
+    rgba(34, 6, 18, 0.56) 46%,
+    rgba(30, 5, 16, 0.14) 72%,
+    rgba(22, 4, 12, 0.18) 100%
+  );
+}
+
+#cert-page .p3r-cert-left-column {
+  max-width: min(58vw, 780px);
+}
+
+#cert-page .slink-profile-name {
+  color: #ffd1df;
+  text-shadow: 0 2px 10px rgba(32, 4, 14, 0.9);
+}
+
+#cert-page .p3r-geometric-header {
+  width: clamp(460px, 44vw, 680px);
+  margin-bottom: clamp(18px, 2.4vh, 26px);
+}
+
+#cert-page .p3r-shard-back-band {
+  background: #ff5a8a;
+  box-shadow: 0 0 22px rgba(255, 90, 138, 0.55);
+}
+
+#cert-page .p3r-header-slash-main {
+  background: linear-gradient(90deg, #16030a 0%, #380719 56%, #610d2b 100%);
+  box-shadow: 0 8px 30px rgba(20, 2, 10, 0.88);
+}
+
+#cert-page .p3r-cert-banner-title {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(255, 90, 138, 0.35);
+}
+
+/* Kotone Tabs: 01 CERTIFICATES | 02 DOKUMEN MAGANG */
+.kotone-cert-tabs {
+  margin-left: 5vw;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.kotone-tab-btn {
+  transform: skewX(-14deg);
+  background: rgba(24, 5, 13, 0.90);
+  border: 1.5px solid rgba(255, 122, 162, 0.55);
+  padding: 8px 18px;
+  color: #ffd1df;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.kotone-tab-code {
+  display: inline-block;
+  transform: skewX(14deg);
+  color: #ff6b98;
+  font-family: var(--font-new-rodin-ub), var(--font-poppins), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+}
+
+.kotone-tab-label {
+  display: inline-block;
+  transform: skewX(14deg);
+  color: #fff2f6;
+  font-family: var(--font-new-rodin-ub), var(--font-poppins), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+}
+
+.kotone-tab-count {
+  display: inline-block;
+  transform: skewX(14deg);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(255, 90, 138, 0.22);
+  color: #ffb8cb;
+}
+
+.kotone-tab-btn:hover {
+  background: rgba(225, 29, 88, 0.35);
+  border-color: #ff85a8;
+  transform: skewX(-14deg) translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 90, 138, 0.42);
+}
+
+.kotone-tab-btn.active {
+  background: linear-gradient(90deg, #be123c 0%, #ff5a8a 100%);
+  border-color: #ffffff;
+  transform: skewX(-14deg) translateY(-2px);
+  box-shadow: 0 0 18px rgba(255, 90, 138, 0.65), 3px 3px 0 #16030a;
+}
+
+.kotone-tab-btn.active .kotone-tab-code {
+  color: #240410;
+  background: #ffffff;
+  padding: 0 6px;
+  border-radius: 2px;
+}
+
+.kotone-tab-btn.active .kotone-tab-label {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.kotone-tab-btn.active .kotone-tab-count {
+  background: rgba(22, 3, 10, 0.72);
+  color: #ffffff;
+}
+
+/* Left-Docked Cards Stack so Kotone Shiomi on the right stays unobstructed */
+#cert-page .p3r-cert-grid {
+  margin-left: 5vw;
+  width: min(52vw, 700px);
+  grid-template-columns: 1fr;
+  gap: 14px;
+  max-height: calc(100vh - 285px);
+  padding: 4px 14px 40px 2px;
+  scrollbar-color: #ff5a8a rgba(24, 5, 13, 0.65);
+}
+
+#cert-page .p3r-cert-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+#cert-page .p3r-cert-grid::-webkit-scrollbar-track {
+  background: rgba(24, 5, 13, 0.65);
+}
+
+#cert-page .p3r-cert-grid::-webkit-scrollbar-thumb {
+  background: #ff5a8a;
+  border-radius: 3px;
+}
+
+#cert-page .p3r-cert-card {
+  background: linear-gradient(155deg, rgba(36, 7, 19, 0.93) 0%, rgba(19, 4, 10, 0.96) 100%);
+  border: 1.5px solid rgba(255, 122, 162, 0.42);
+  min-height: 158px;
+  flex-direction: row;
+}
+
+#cert-page .p3r-cert-card:hover {
+  transform: translateX(8px) translateY(-2px);
+  border-color: #ffffff;
+  box-shadow: 0 12px 32px rgba(255, 90, 138, 0.38);
+}
+
+#cert-page .p3r-cert-card:not(.featured) .p3r-cert-thumb {
+  width: 38%;
+  min-height: 158px;
+  border-right: 1.5px solid rgba(255, 122, 162, 0.35);
+  background: #14040a;
+  padding: 5px;
+}
+
+#cert-page .p3r-cert-card.is-cert-item .p3r-cert-thumb {
+  background: #ffffff;
+}
+
+#cert-page .p3r-cert-card.is-magang-item .p3r-cert-thumb img {
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+#cert-page .p3r-cert-badge-corner {
+  background: #e11d58;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+#cert-page .p3r-cert-issuer {
+  color: #ff85a8;
+}
+
+#cert-page .p3r-cert-desc {
+  color: #f3d4de;
+}
+
+#cert-page .p3r-cert-foot {
+  color: #ffb8cb;
+}
+
+#cert-page .control-key {
+  background-color: rgba(45, 7, 22, 0.92);
+  border-color: #ffd1df;
+}
+
+/* Kotone Pink Modal Theme */
+#portfolio-modal.kotone-modal-active {
+  background-color: rgba(34, 4, 16, 0.88);
+}
+
+#portfolio-modal.kotone-modal-active .modal-card {
+  background: linear-gradient(135deg, rgba(145, 18, 60, 0.96), rgba(38, 6, 18, 0.99));
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 42px rgba(255, 90, 138, 0.4);
+}
+
+#portfolio-modal.kotone-modal-active .modal-header {
+  border-bottom-color: #e11d58;
+}
+
+#portfolio-modal.kotone-modal-active .modal-tag {
+  background-color: #e11d58;
+}
+
+#portfolio-modal.kotone-modal-active .modal-summary-text {
+  color: #ffc2d4;
+}
+
+#portfolio-modal.kotone-modal-active .modal-tech-pill {
+  background: #ff6b98;
+  color: #1b040c;
+}
+
+#portfolio-modal.kotone-modal-active .modal-info-card {
+  border-color: rgba(255, 122, 162, 0.42);
+  border-left-color: #ff5a8a;
+}
+
+#portfolio-modal.kotone-modal-active .info-card-title {
+  color: #ffb8cb;
+}
+
+#portfolio-modal.kotone-modal-active .modal-media-wrap {
+  border-color: rgba(255, 122, 162, 0.6);
+  background: #17040b;
+}
+
+#portfolio-modal.kotone-modal-active .modal-action-btn {
+  background: #ff5a8a;
+  color: #1a040c;
+}
+
+#portfolio-modal.kotone-modal-active .modal-action-btn:hover {
+  background: #ffffff;
+}
+
+/* Kotone Responsive Mobile & Tablet (<= 1023px) */
+@media (max-width: 1023px) {
+  #cert-page .kotone-bg-video {
+    object-position: 68% center;
+  }
+
+  #cert-page .p3r-cert-overlay {
+    background: linear-gradient(180deg, rgba(28, 5, 15, 0.56) 0%, rgba(22, 4, 12, 0.82) 100%);
+  }
+
+  #cert-page .p3r-cert-left-column {
+    max-width: 100%;
+  }
+
+  #cert-page .p3r-geometric-header {
+    width: min(92vw, 460px);
+  }
+
+  .kotone-cert-tabs {
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .kotone-tab-btn {
+    transform: skewX(-8deg);
+    padding: 8px 8px;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .kotone-tab-code,
+  .kotone-tab-label,
+  .kotone-tab-count {
+    transform: skewX(8deg);
+    font-size: 0.72rem;
+  }
+
+  #cert-page .p3r-cert-grid {
+    margin-left: 0;
+    width: 100%;
+    max-height: none;
+    padding: 0 0 12px 0;
+  }
+
+  #cert-page .p3r-cert-card {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  #cert-page .p3r-cert-card:hover {
+    transform: translateY(-2px);
+  }
+
+  #cert-page .p3r-cert-card:not(.featured) .p3r-cert-thumb {
+    width: 100%;
+    height: 190px;
+    min-height: 170px;
+    border-right: none;
+    border-bottom: 1.5px solid rgba(255, 122, 162, 0.35);
+  }
+}
