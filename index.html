@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Syaeful Ardhi | Portfolio</title>
   <meta name="description" content="Interactive Persona 3 Reload inspired developer portfolio of Syaeful Ardhi — Full-Stack Web, Flutter Mobile, Machine Learning NLP & Cisco Network Engineer.">
   <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon">
@@ -12,16 +12,10 @@
   <link rel="preload" href="fonts/Rodin Pro EB.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=44">
+  <link rel="stylesheet" href="css/style.css?v=45">
 </head>
 <body>
-  <!-- Mobile / Small Screen Notification -->
-  <div class="mobile-warning">
-    <p>Sorry, this website is not supported for your device.</p>
-    <p>Try viewing this site on a computer!</p>
-  </div>
-
-  <!-- Persona 3 Reload - Clean Sea Blue Loading Screen -->
+<!-- Persona 3 Reload - Clean Sea Blue Loading Screen -->
   <div id="loading-screen" class="p3r-loading-screen" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
     <div class="loading-hud-bottom">
       <div class="loading-text-row">
@@ -47,7 +41,7 @@
       class="background-video bg-video-intro"
       src="assets/bg-intro.mp4"
       muted
-      playsinline
+      playsinline webkit-playsinline
       preload="metadata"
     ></video>
     <video
@@ -56,7 +50,7 @@
       src="assets/bg-loop.mp4"
       loop
       muted
-      playsinline
+      playsinline webkit-playsinline
       preload="none"
     ></video>
 
@@ -113,7 +107,7 @@
        ========================================================================== -->
   <section id="project-page" class="p3r-slink-screen" role="region" aria-label="Projects Social Link Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <video id="slink-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+      <video id="slink-bg-video" class="slink-bg-video" loop muted playsinline webkit-playsinline preload="none">
         <source src="assets/skills-bg.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay" aria-hidden="true"></div>
@@ -174,7 +168,7 @@
        ========================================================================== -->
   <section id="skill-page" class="p3r-slink-screen p3r-skill-screen" role="region" aria-label="Skills Stats Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <video id="skill-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+      <video id="skill-bg-video" class="slink-bg-video" loop muted playsinline webkit-playsinline preload="none">
         <source src="assets/makoto-wallpaper.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay" aria-hidden="true"></div>
@@ -235,7 +229,7 @@
        ========================================================================== -->
   <section id="cert-page" class="p3r-slink-screen p3r-cert-screen" role="region" aria-label="Certificates Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <video id="cert-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+      <video id="cert-bg-video" class="slink-bg-video" loop muted playsinline webkit-playsinline preload="none">
         <source src="assets/skills-bg.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay p3r-cert-overlay" aria-hidden="true"></div>
@@ -274,7 +268,7 @@
        ========================================================================== -->
   <section id="about-page" class="p3r-slink-screen p3r-about-screen" role="region" aria-label="About Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <video id="about-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+      <video id="about-bg-video" class="slink-bg-video" loop muted playsinline webkit-playsinline preload="none">
         <source src="assets/about-bg.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay" aria-hidden="true"></div>
@@ -342,7 +336,7 @@
        ========================================================================== -->
   <section id="contact-page" class="p3r-slink-screen p3r-contact-screen" role="region" aria-label="Contact Mail Screen" aria-hidden="true">
     <div class="slink-video-container" aria-hidden="true">
-      <video id="contact-bg-video" class="slink-bg-video" loop muted playsinline preload="none">
+      <video id="contact-bg-video" class="slink-bg-video" loop muted playsinline webkit-playsinline preload="none">
         <source src="assets/contact-bg.mp4" type="video/mp4">
       </video>
       <div class="slink-video-overlay p3r-contact-overlay" aria-hidden="true"></div>
@@ -482,6 +476,6 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=44" defer></script>
+  <script src="js/main.js?v=45" defer></script>
 </body>
 </html>

@@ -499,9 +499,7 @@ async function loadAudioBuffers() {
     }
   } catch (_) {}
 }
-if (window.innerWidth >= 1024) {
-  loadAudioBuffers();
-}
+loadAudioBuffers();
 
 // Clean unified audio playback dispatcher
 function playAudioChannel({
@@ -620,6 +618,20 @@ async function unlockAudioEngine() {
       playMenuUtamaSFX();
     } else {
       hasMenuUtamaSFXPlayed = true;
+    }
+  }
+
+  // Mobile autoplay fallback: gently resume active background video on first touch
+  if (isStarted) {
+    const activeVid = isProjectPageOpen ? slinkBgVideo
+      : isSkillPageOpen ? skillBgVideo
+      : isCertPageOpen ? certBgVideo
+      : isAboutPageOpen ? aboutBgVideo
+      : isContactPageOpen ? contactBgVideo
+      : (hasSwitchedToLoop ? bgVideoLoop : bgVideoIntro);
+    if (activeVid && activeVid.paused) {
+      activeVid.muted = true;
+      activeVid.play().catch(() => {});
     }
   }
 }
@@ -884,6 +896,8 @@ function executeWavyReveal({
   if (onStart) onStart();
 
   const targetRadius = calculateTargetRadius(origin);
+  const polyPts = window.innerWidth < 768 ? 36 : 72;
+  pageEl.scrollTop = 0;
 
   pageEl.classList.remove("active");
   pageEl.classList.add("circle-transitioning");
@@ -902,18 +916,18 @@ function executeWavyReveal({
 
   const anim = pageEl.animate([
     { 
-      clipPath: generateWavyPolygon(origin.x, origin.y, 0, 72, 7, 0.085, 14, 0.035, 0.0, 1.25, 1.05) 
+      clipPath: generateWavyPolygon(origin.x, origin.y, 0, polyPts, 7, 0.085, 14, 0.035, 0.0, 1.25, 1.05) 
     },
     { 
-      clipPath: generateWavyPolygon(origin.x + 22, origin.y - 12, targetRadius * 0.45, 72, 7, 0.09, 14, 0.035, 1.2, 1.25, 1.05),
+      clipPath: generateWavyPolygon(origin.x + 22, origin.y - 12, targetRadius * 0.45, polyPts, 7, 0.09, 14, 0.035, 1.2, 1.25, 1.05),
       offset: 0.38
     },
     { 
-      clipPath: generateWavyPolygon(origin.x + 10, origin.y - 5, targetRadius * 0.85, 72, 7, 0.075, 14, 0.025, 2.2, 1.20, 1.05),
+      clipPath: generateWavyPolygon(origin.x + 10, origin.y - 5, targetRadius * 0.85, polyPts, 7, 0.075, 14, 0.025, 2.2, 1.20, 1.05),
       offset: 0.70
     },
     { 
-      clipPath: generateWavyPolygon(origin.x, origin.y, targetRadius, 72, 7, 0.05, 14, 0.015, 3.4, 1.15, 1.02) 
+      clipPath: generateWavyPolygon(origin.x, origin.y, targetRadius, polyPts, 7, 0.05, 14, 0.015, 3.4, 1.15, 1.02) 
     }
   ], {
     duration,
@@ -951,6 +965,7 @@ function executeWavyClose({
 
   isWavyTransitionRunning = true;
   const targetRadius = calculateTargetRadius(exitOrigin);
+  const polyPts = window.innerWidth < 768 ? 36 : 72;
 
   if (bodyClass) document.body.classList.remove(bodyClass);
 
@@ -959,18 +974,18 @@ function executeWavyClose({
 
   const anim = pageEl.animate([
     { 
-      clipPath: generateWavyPolygon(exitOrigin.x, exitOrigin.y, targetRadius, 72, 9, 0.07, 18, 0.025, 0.0, 1.15, 1.25) 
+      clipPath: generateWavyPolygon(exitOrigin.x, exitOrigin.y, targetRadius, polyPts, 9, 0.07, 18, 0.025, 0.0, 1.15, 1.25) 
     },
     { 
-      clipPath: generateWavyPolygon(exitOrigin.x - 20, exitOrigin.y - 12, targetRadius * 0.80, 72, 9, 0.08, 18, 0.03, 1.0, 1.15, 1.25),
+      clipPath: generateWavyPolygon(exitOrigin.x - 20, exitOrigin.y - 12, targetRadius * 0.80, polyPts, 9, 0.08, 18, 0.03, 1.0, 1.15, 1.25),
       offset: 0.32
     },
     { 
-      clipPath: generateWavyPolygon(exitOrigin.x - 28, exitOrigin.y - 18, targetRadius * 0.42, 72, 9, 0.085, 18, 0.03, 2.0, 1.15, 1.25),
+      clipPath: generateWavyPolygon(exitOrigin.x - 28, exitOrigin.y - 18, targetRadius * 0.42, polyPts, 9, 0.085, 18, 0.03, 2.0, 1.15, 1.25),
       offset: 0.65
     },
     { 
-      clipPath: generateWavyPolygon(exitOrigin.x, exitOrigin.y, 0, 72, 9, 0.08, 18, 0.025, 3.0, 1.15, 1.25) 
+      clipPath: generateWavyPolygon(exitOrigin.x, exitOrigin.y, 0, polyPts, 9, 0.08, 18, 0.025, 3.0, 1.15, 1.25) 
     }
   ], {
     duration,
@@ -2117,15 +2132,7 @@ window.closeContactPage = closeContactPage;
 window.triggerContactPhoneAnimation = triggerContactPhoneAnimation;
 window.playWavyCircleTransition = playWavyCircleTransition;
 
-if (window.innerWidth < 1024) {
-  if (loadingScreen) loadingScreen.style.display = "none";
-  window.addEventListener("resize", () => {
-    if (window.innerWidth >= 1024 && !isStarted) {
-      loadAudioBuffers();
-      startLoadingSequence();
-    }
-  }, { once: true });
-} else if (urlParams.get("page") === "project") {
+if (urlParams.get("page") === "project") {
   if (loadingScreen) loadingScreen.style.display = "none";
   isStarted = true;
   isLoaded = true;
