@@ -1016,9 +1016,20 @@ function executeWavyReveal({
 
   pageEl.classList.remove("active");
   pageEl.classList.add("circle-transitioning");
+
+  // Replay water-splash intro video (bg-intro.mp4 -> bg-loop.mp4) when returning to Main Menu
+  replayMainIntroVideo();
   pageEl.setAttribute("aria-hidden", "false");
 
-  // Pause main menu background video while subpage is displayed to eliminate dual-video GPU decode load
+  // Pause main menu videos while subpage is displayed & pre-cue water splash intro at 0s
+  if (mainIntroFadeTimer) {
+    clearTimeout(mainIntroFadeTimer);
+    mainIntroFadeTimer = null;
+  }
+  if (bgVideoIntro) {
+    bgVideoIntro.pause();
+    try { bgVideoIntro.currentTime = 0; } catch (_) {}
+  }
   if (bgVideoLoop && !bgVideoLoop.paused) {
     bgVideoLoop.pause();
   }
@@ -1113,9 +1124,11 @@ function executeWavyClose({
     pageEl.style.clipPath = "";
     pageEl.setAttribute("aria-hidden", "true");
     if (videoEl) videoEl.pause();
-    // Resume main menu loop video seamlessly
-    if (bgVideoLoop && bgVideoLoop.paused) {
-      bgVideoLoop.play().catch(() => {});
+    // Ensure active main menu video (intro splash or loop) is playing cleanly
+    const activeMainVid = hasSwitchedToLoop ? bgVideoLoop : bgVideoIntro;
+    if (activeMainVid && activeMainVid.paused) {
+      activeMainVid.muted = true;
+      activeMainVid.play().catch(() => {});
     }
     try { anim.cancel(); } catch (_) {}
     isWavyTransitionRunning = false;
@@ -2062,13 +2075,49 @@ function handleOptionConfirm(index, clickEvent) {
 }
 
 // --------------------------------------------------------------------------
-// 11. Background Video Flow in Menu Utama (Intro -> Loop Seamless Cut)
+// 11. Background Video Flow in Menu Utama (Intro -> Loop Seamless Cut + Replay)
 // --------------------------------------------------------------------------
 let hasSwitchedToLoop = false;
+let mainIntroFadeTimer = null;
+
+function replayMainIntroVideo() {
+  if (mainIntroFadeTimer) {
+    clearTimeout(mainIntroFadeTimer);
+    mainIntroFadeTimer = null;
+  }
+  hasSwitchedToLoop = false;
+
+  if (bgVideoLoop) {
+    bgVideoLoop.pause();
+    try { bgVideoLoop.currentTime = 0; } catch (_) {}
+    bgVideoLoop.muted = true;
+  }
+
+  if (bgVideoIntro) {
+    if (bgVideoIntro.preload !== "auto") bgVideoIntro.preload = "auto";
+    bgVideoIntro.style.display = "block";
+    bgVideoIntro.classList.remove("fade-out");
+    bgVideoIntro.muted = true;
+    try { bgVideoIntro.currentTime = 0; } catch (_) {}
+    const playP = bgVideoIntro.play();
+    if (playP !== undefined) {
+      playP.catch(() => {
+        switchToLoopVideo();
+      });
+    }
+  } else {
+    switchToLoopVideo();
+  }
+}
 
 function switchToLoopVideo() {
   if (hasSwitchedToLoop) return;
   hasSwitchedToLoop = true;
+
+  if (mainIntroFadeTimer) {
+    clearTimeout(mainIntroFadeTimer);
+    mainIntroFadeTimer = null;
+  }
 
   if (bgVideoLoop) {
     if (bgVideoLoop.preload !== "auto") bgVideoLoop.preload = "auto";
@@ -2079,9 +2128,12 @@ function switchToLoopVideo() {
         .then(() => {
           if (bgVideoIntro) {
             bgVideoIntro.classList.add("fade-out");
-            setTimeout(() => {
-              bgVideoIntro.pause();
-              bgVideoIntro.style.display = "none";
+            mainIntroFadeTimer = setTimeout(() => {
+              if (bgVideoIntro && hasSwitchedToLoop) {
+                bgVideoIntro.pause();
+                bgVideoIntro.style.display = "none";
+              }
+              mainIntroFadeTimer = null;
             }, 300);
           }
         })
